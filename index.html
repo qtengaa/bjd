@@ -36,9 +36,13 @@ button.danger:hover{background:#fdf3f2}
 .tab-row .st.active{background:#3b332e;color:#fff;border-color:#3b332e}
 
 main{padding:22px 20px 60px;max-width:1500px;margin:0 auto}
-.cat-head{display:flex;align-items:baseline;gap:10px;margin:6px 0 16px}
+.cat-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 16px;flex-wrap:wrap}
+.cat-head-left{display:flex;align-items:baseline;gap:10px}
 .cat-head h2{font-size:18px;margin:0}
 .cat-head .count{font-size:12px;color:#a89b90}
+.sort-wrap{display:flex;align-items:center;gap:6px;font-size:12px;color:#8b7e74}
+.sort-wrap select{border:1px solid #e5dcd3;border-radius:8px;padding:5px 8px;font-size:12px;background:#fcfaf8;color:#3b332e;outline:none}
+
 .size-heading{font-size:15px;margin:34px 0 4px;padding-left:10px;border-left:3px solid #c98b7a}
 .section-title{font-size:12px;color:#a89b90;margin:18px 0 10px;font-weight:600;letter-spacing:.08em}
 .empty{color:#b3a79c;font-size:13px;padding:40px 0;text-align:center}
@@ -53,11 +57,13 @@ main{padding:22px 20px 60px;max-width:1500px;margin:0 auto}
 .card-sub{font-size:11px;color:#a89b90;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:14px}
 
 /* 卡片底部状态与价格 */
-.card-status-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:7px;padding-top:7px;border-top:1px solid #f4efe9;font-size:11px}
+.card-status-row{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:7px;padding-top:7px;border-top:1px solid #f4efe9;font-size:10.5px}
 .status-tag{border:none;border-radius:999px;padding:3px 9px;font-size:10.5px;font-weight:600;color:#fff;cursor:pointer;white-space:nowrap;line-height:1.3}
 .price-buy{color:#2e7d32;font-weight:600;white-space:nowrap}
-.price-sell{color:#dc2626;font-weight:600;white-space:nowrap}
+.price-arrow{color:#b3a79c;font-weight:600;white-space:nowrap}
 .price-ideal{font-weight:600;white-space:nowrap}
+.price-pnl{font-weight:600;white-space:nowrap}
+.price-muted{color:#b3a79c;white-space:nowrap}
 
 .active-daideng{background:#9ca3af}
 .active-biliu{background:#4c8c6b}
@@ -73,6 +79,11 @@ main{padding:22px 20px 60px;max-width:1500px;margin:0 auto}
 
 .add-card{display:flex;align-items:center;justify-content:center;background:#fffdfb;border:1.5px dashed #e0d5c9;color:#c3b5a7;font-size:32px;min-height:245px;font-weight:300}
 .add-card:hover{background:#fdf8f4;color:#c98b7a;border-color:#c98b7a}
+
+.card.dragging{opacity:.35}
+.card.drag-over{outline:2px dashed #c98b7a;outline-offset:2px}
+.grid.custom-sort .card{cursor:grab}
+.grid.custom-sort .card:active{cursor:grabbing}
 
 .dashboard{background:#fff;border-radius:16px;padding:18px 20px;margin-bottom:26px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
 .dashboard h3{margin:0 0 14px;font-size:15px;display:flex;align-items:center;gap:8px}
@@ -205,6 +216,12 @@ const parsePrice = v => {
   return isNaN(n) ? 0 : n;
 };
 const fmtMoney = n => '¥' + (Math.round(n * 100) / 100).toLocaleString('zh-CN');
+const fmtSignedMoney = n => {
+  const abs = Math.abs(Math.round(n * 100) / 100).toLocaleString('zh-CN');
+  if(n > 0) return `+¥${abs}`;
+  if(n < 0) return `-¥${abs}`;
+  return '¥0';
+};
 const SEVEN_DAYS = 7 * 86400000;
 
 const DEFAULT_SB_URL = 'https://sjuuwvhdlqtmzmgvxwva.supabase.co';
@@ -228,6 +245,17 @@ const STATUS_HEX = {
   '已出': '#dc2626',
 };
 
+const SORT_OPTIONS = [
+  { value:'created_desc', label:'录入顺序（最新在前）' },
+  { value:'buyDate_asc', label:'购入时间 ↑' },
+  { value:'buyDate_desc', label:'购入时间 ↓' },
+  { value:'buyPrice_asc', label:'购入价格 ↑' },
+  { value:'buyPrice_desc', label:'购入价格 ↓' },
+  { value:'offerPrice_asc', label:'出价/理想出价 ↑' },
+  { value:'offerPrice_desc', label:'出价/理想出价 ↓' },
+  { value:'custom', label:'自定义拖动排序' },
+];
+
 let sbClient = null;
 let currentUser = null;
 let sizes = ['75叔', '三分女', '四分', '六分'];
@@ -236,6 +264,12 @@ let records = [];
 let state = { tab: '汇总', sub: null, sub2: null };
 let activeCharts = [];
 let statusMenuEl = null;
+
+// 当前分类排序上下文
+let currentRecsList = [];
+let currentSortContext = null;
+let draggingId = null;
+let suppressClick = false;
 
 const urlCache = new Map();
 function getURL(file){
@@ -271,7 +305,6 @@ function getStatus(rec){
 }
 const isSold = rec => getStatus(rec) === '已出';
 
-/* ============ 价格与日期提取 ============ */
 function getBuyPriceNumber(r){
   const f = r.f || {};
   if(r.cat === 'head.progress') return parsePrice(f.basePrice) + parsePrice(f.makeupFee);
@@ -289,6 +322,88 @@ function getSellPriceNumber(r){
 }
 function getSellDateStr(r){
   return (r.f || {}).sellDate || '';
+}
+function getOfferPriceNumber(r){
+  const st = getStatus(r);
+  if(st === '已出') return getSellPriceNumber(r);
+  if(['想出','犹豫出','暂留'].includes(st)) return parsePrice((r.f || {}).idealPrice);
+  return 0;
+}
+
+/* ============ 排序 ============ */
+function getSortKey(sizeName, catId){
+  return `bjd_sort_${sizeName}_${catId}`;
+}
+function getSortMode(sizeName, catId){
+  return localStorage.getItem(getSortKey(sizeName, catId)) || 'created_desc';
+}
+function setSortMode(sizeName, catId, mode){
+  localStorage.setItem(getSortKey(sizeName, catId), mode);
+}
+
+function sortRecords(list, mode){
+  const arr = [...list];
+  const buyDate = r => getBuyDateStr(r) || '';
+  const buyPrice = r => getBuyPriceNumber(r);
+  const offerPrice = r => getOfferPriceNumber(r);
+  const customOrder = r => {
+    const v = r.f && r.f._sortOrder;
+    return (v !== undefined && v !== null && v !== '') ? Number(v) : 999999;
+  };
+
+  const cmpDate = (a, b, dir) => {
+    const da = buyDate(a), db = buyDate(b);
+    if(!da && !db) return 0;
+    if(!da) return 1;   // 空日期永远排后面
+    if(!db) return -1;
+    return dir * da.localeCompare(db);
+  };
+
+  switch(mode){
+    case 'buyDate_asc':
+      arr.sort((a,b) => cmpDate(a,b,1));
+      break;
+    case 'buyDate_desc':
+      arr.sort((a,b) => cmpDate(a,b,-1));
+      break;
+    case 'buyPrice_asc':
+      arr.sort((a,b) => buyPrice(a) - buyPrice(b));
+      break;
+    case 'buyPrice_desc':
+      arr.sort((a,b) => buyPrice(b) - buyPrice(a));
+      break;
+    case 'offerPrice_asc':
+      arr.sort((a,b) => offerPrice(a) - offerPrice(b));
+      break;
+    case 'offerPrice_desc':
+      arr.sort((a,b) => offerPrice(b) - offerPrice(a));
+      break;
+    case 'custom':
+      arr.sort((a,b) => {
+        const oa = customOrder(a), ob = customOrder(b);
+        if(oa !== ob) return oa - ob;
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+      break;
+    default: // created_desc
+      arr.sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0));
+  }
+  return arr;
+}
+
+async function saveCustomOrder(list){
+  if(!sbClient || !currentUser) return;
+  const nowIso = new Date().toISOString();
+  for(let i = 0; i < list.length; i++){
+    const r = list[i];
+    const nf = { ...r.f, _sortOrder: i };
+    const { error } = await sbClient.from('items').update({
+      fields: nf,
+      updated_at: nowIso
+    }).eq('id', r.id);
+    if(error) console.warn('保存排序失败', error);
+    r.f = nf;
+  }
 }
 
 /* ============ 分类配置 ============ */
@@ -742,18 +857,97 @@ function renderCategory(host, sizeName, catId){
   const spec = CATS[catId];
   if(catId === 'head.progress') renderCalendar(host, sizeName);
 
-  const recs = activeRecords()
-    .filter(r => r.size === sizeName && r.cat === catId)
-    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  const all = activeRecords().filter(r => r.size === sizeName && r.cat === catId);
+  const sortMode = getSortMode(sizeName, catId);
+  const recs = sortRecords(all, sortMode);
+
+  currentRecsList = recs;
+  currentSortContext = { sizeName, catId, sortMode };
 
   const head = document.createElement('div');
   head.className = 'cat-head';
-  head.innerHTML = `<h2>${esc(spec.label)}</h2><span class="count">${recs.length} 件</span>`;
+  head.innerHTML = `
+    <div class="cat-head-left">
+      <h2>${esc(spec.label)}</h2>
+      <span class="count">${recs.length} 件</span>
+    </div>
+    <div class="sort-wrap">
+      <span>排序</span>
+      <select id="sortSelect">
+        ${SORT_OPTIONS.map(o => `<option value="${o.value}"${o.value === sortMode ? ' selected' : ''}>${o.label}</option>`).join('')}
+      </select>
+    </div>`;
   host.appendChild(head);
 
+  const sortSel = $('#sortSelect', head);
+  sortSel.onchange = () => {
+    setSortMode(sizeName, catId, sortSel.value);
+    renderContent();
+  };
+
   const grid = document.createElement('div');
-  grid.className = 'grid';
-  recs.forEach(r => grid.appendChild(makeCard(r)));
+  grid.className = 'grid' + (sortMode === 'custom' ? ' custom-sort' : '');
+
+  recs.forEach(r => grid.appendChild(makeCard(r, sortMode)));
+  if(sortMode !== 'custom'){
+    // 加号卡片不参与拖动排序，放在最后
+  }
+
+  // 拖动排序事件（仅在 custom 模式生效）
+  grid.addEventListener('dragstart', e => {
+    if(currentSortContext?.sortMode !== 'custom') return;
+    const card = e.target.closest('.card[data-id]');
+    if(!card) return;
+    draggingId = card.dataset.id;
+    card.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', draggingId);
+  });
+
+  grid.addEventListener('dragover', e => {
+    if(currentSortContext?.sortMode !== 'custom' || !draggingId) return;
+    const card = e.target.closest('.card[data-id]');
+    if(!card || card.dataset.id === draggingId) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    $$('.card.drag-over', grid).forEach(el => el.classList.remove('drag-over'));
+    card.classList.add('drag-over');
+  });
+
+  grid.addEventListener('dragleave', e => {
+    const card = e.target.closest('.card[data-id]');
+    if(card) card.classList.remove('drag-over');
+  });
+
+  grid.addEventListener('drop', async e => {
+    if(currentSortContext?.sortMode !== 'custom' || !draggingId) return;
+    e.preventDefault();
+    const targetCard = e.target.closest('.card[data-id]');
+    $$('.card.drag-over', grid).forEach(el => el.classList.remove('drag-over'));
+    if(!targetCard) return;
+    const targetId = targetCard.dataset.id;
+    if(!targetId || targetId === draggingId) return;
+
+    const fromIdx = currentRecsList.findIndex(r => r.id === draggingId);
+    const toIdx = currentRecsList.findIndex(r => r.id === targetId);
+    if(fromIdx < 0 || toIdx < 0) return;
+
+    const [moved] = currentRecsList.splice(fromIdx, 1);
+    currentRecsList.splice(toIdx, 0, moved);
+
+    await saveCustomOrder(currentRecsList);
+    draggingId = null;
+    renderContent();
+  });
+
+  grid.addEventListener('dragend', e => {
+    const card = e.target.closest('.card[data-id]');
+    if(card) card.classList.remove('dragging');
+    $$('.card.drag-over', grid).forEach(el => el.classList.remove('drag-over'));
+    draggingId = null;
+    suppressClick = true;
+    setTimeout(() => { suppressClick = false; }, 80);
+  });
 
   const add = document.createElement('div');
   add.className = 'card add-card';
@@ -765,7 +959,7 @@ function renderCategory(host, sizeName, catId){
   host.appendChild(grid);
 }
 
-/* ============ 统计计算（未填日期不补时间） ============ */
+/* ============ 统计计算 ============ */
 function getItemBuyInfo(r){
   return { amount: getBuyPriceNumber(r), date: getBuyDateStr(r) };
 }
@@ -836,7 +1030,7 @@ function registerChart(el, type, labels, datasets){
   activeCharts.push(chart);
 }
 
-/* ============ 汇总界面（全局 + 分尺寸，不铺开卡片） ============ */
+/* ============ 汇总界面 ============ */
 function renderOverview(host){
   const allActive = activeRecords();
   const g = calcStats(allActive);
@@ -967,11 +1161,15 @@ function renderOverview(host){
 }
 
 /* ============ 卡片与状态菜单 ============ */
-function makeCard(rec){
+function makeCard(rec, sortMode){
   const spec = CATS[rec.cat] || { title: () => '未命名', sub: () => '' };
   const st = getStatus(rec);
   const card = document.createElement('div');
   card.className = 'card' + (st === '已出' ? ' sold' : '');
+  card.dataset.id = rec.id;
+  if(sortMode === 'custom'){
+    card.draggable = true;
+  }
 
   const cover = getCoverFile(rec);
   const thumb = document.createElement('div');
@@ -1002,31 +1200,50 @@ function makeCard(rec){
   };
   row.appendChild(tag);
 
-  const buyVal = getBuyPriceNumber(rec);
-  const buyEl = document.createElement('span');
-  buyEl.className = 'price-buy';
-  buyEl.textContent = `购入 ${buyVal > 0 ? fmtMoney(buyVal) : '未填'}`;
-  row.appendChild(buyEl);
+  const buy = getBuyPriceNumber(rec);
 
   if(st === '已出'){
-    const sellVal = getSellPriceNumber(rec);
-    const sellEl = document.createElement('span');
-    sellEl.className = 'price-sell';
-    sellEl.textContent = `售出 ${sellVal > 0 ? fmtMoney(sellVal) : '未填'}`;
-    row.appendChild(sellEl);
-  } else if(['暂留','犹豫出','想出'].includes(st)){
+    const sell = getSellPriceNumber(rec);
+    const el = document.createElement('span');
+    if(buy > 0 && sell > 0){
+      const diff = sell - buy;
+      el.className = 'price-pnl';
+      el.style.color = diff >= 0 ? '#2e7d32' : '#dc2626';
+      el.textContent = `盈亏 ${fmtSignedMoney(diff)}`;
+    } else {
+      el.className = 'price-muted';
+      el.textContent = '盈亏 未填';
+    }
+    row.appendChild(el);
+  } else if(st === '想出' || st === '犹豫出'){
     const ideal = parsePrice(rec.f.idealPrice);
+    const buyEl = document.createElement('span');
+    buyEl.className = 'price-buy';
+    buyEl.textContent = buy > 0 ? fmtMoney(buy) : '—';
+    const arrow = document.createElement('span');
+    arrow.className = 'price-arrow';
+    arrow.textContent = '→';
     const idealEl = document.createElement('span');
     idealEl.className = 'price-ideal';
     idealEl.style.color = STATUS_HEX[st] || '#7b6f66';
-    idealEl.textContent = `理想 ${ideal > 0 ? fmtMoney(ideal) : '未填'}`;
+    idealEl.textContent = ideal > 0 ? fmtMoney(ideal) : '未填';
+    row.appendChild(buyEl);
+    row.appendChild(arrow);
     row.appendChild(idealEl);
+  } else {
+    const buyEl = document.createElement('span');
+    buyEl.className = 'price-buy';
+    buyEl.textContent = `购入 ${buy > 0 ? fmtMoney(buy) : '未填'}`;
+    row.appendChild(buyEl);
   }
 
   info.appendChild(row);
   card.appendChild(thumb);
   card.appendChild(info);
-  card.onclick = () => openDetail(rec);
+  card.onclick = () => {
+    if(suppressClick) return;
+    openDetail(rec);
+  };
   return card;
 }
 
@@ -1170,7 +1387,6 @@ function openEditor(rec, catId, sizeName){
   html += '<div class="form-grid">';
   spec.fields.forEach(fld => { html += fieldHTML(fld, f[fld.k]); });
 
-  // 状态
   html += `
     <label class="field"><span>状态</span>
       <select id="f_status">
@@ -1178,18 +1394,15 @@ function openEditor(rec, catId, sizeName){
       </select>
     </label>`;
 
-  // 理想售出价格
   html += `
     <label class="field ideal-field"><span>理想售出价格</span>
       <input type="text" id="f_idealPrice" value="${esc(f.idealPrice || '')}">
     </label>`;
 
-  // 购入时间（price 类）
   if(spec.price){
     html += `<label class="field"><span>购入时间</span><input type="date" id="f_buyDate" value="${esc(f.buyDate || f.boughtAt || '')}"></label>`;
   }
 
-  // 卖出价始终可见，填写后自动设为已出
   html += `
     <label class="field"><span>卖出价（填写后自动设为已出）</span>
       <input type="text" id="f_sellPrice" value="${esc(f.sellPrice || '')}">
@@ -1313,9 +1526,6 @@ function openEditor(rec, catId, sizeName){
     if(spec.inProduction){
       newF.inProduction = $('#f_inProduction', box).value;
     }
-
-    // 兜底：若有卖出价但状态没选已出（例如手动改回后又保留卖出价），按用户最终状态为准
-    // 用户明确可改，因此不强制覆盖状态。
 
     const uploadedFiles = [];
     for(const f of tmpFiles){
