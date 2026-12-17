@@ -42,7 +42,7 @@ main{padding:22px 20px 60px;max-width:1500px;margin:0 auto}
 .size-heading{font-size:15px;margin:34px 0 4px;padding-left:10px;border-left:3px solid #c98b7a}
 .section-title{font-size:12px;color:#a89b90;margin:18px 0 10px;font-weight:600;letter-spacing:.08em}
 .empty{color:#b3a79c;font-size:13px;padding:40px 0;text-align:center}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px}
 .card{background:#fff;border-radius:14px;overflow:hidden;cursor:pointer;position:relative;box-shadow:0 1px 4px rgba(0,0,0,.06);transition:transform .18s cubic-bezier(.2,.8,.3,1),box-shadow .18s}
 .card:hover{transform:scale(1.06);box-shadow:0 12px 30px rgba(0,0,0,.17);z-index:3}
 .thumb-box{aspect-ratio:1/1;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;border-bottom:1px solid #f0eae3}
@@ -51,16 +51,27 @@ main{padding:22px 20px 60px;max-width:1500px;margin:0 auto}
 .card-info{padding:9px 10px 9px}
 .card-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card-sub{font-size:11px;color:#a89b90;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:14px}
-.card-note{font-size:10.5px;color:#c98b7a;margin-top:3px;font-weight:600;min-height:13px}
-.status-bar{display:flex;gap:2px;margin-top:6px;padding-top:6px;border-top:1px solid #f4efe9}
-.status-pill{flex:1;font-size:10px;padding:3px 1px;border-radius:6px;border:none;background:#f4efe9;color:#9a8d82;text-align:center;white-space:nowrap;cursor:pointer;line-height:1.2}
-.status-pill:hover{background:#ece4dc}
-.status-pill.active-biliu{background:#4c8c6b;color:#fff}
-.status-pill.active-zanliu{background:#5b7fa6;color:#fff}
-.status-pill.active-youyu{background:#c9891f;color:#fff}
-.status-pill.active-xiangchu{background:#c96b4a;color:#fff}
-.status-pill.active-yichu{background:#8b7e74;color:#fff}
-.add-card{display:flex;align-items:center;justify-content:center;background:#fffdfb;border:1.5px dashed #e0d5c9;color:#c3b5a7;font-size:32px;min-height:235px;font-weight:300}
+
+/* 卡片底部状态与价格 */
+.card-status-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:7px;padding-top:7px;border-top:1px solid #f4efe9;font-size:11px}
+.status-tag{border:none;border-radius:999px;padding:3px 9px;font-size:10.5px;font-weight:600;color:#fff;cursor:pointer;white-space:nowrap;line-height:1.3}
+.price-buy{color:#2e7d32;font-weight:600;white-space:nowrap}
+.price-sell{color:#dc2626;font-weight:600;white-space:nowrap}
+.price-ideal{font-weight:600;white-space:nowrap}
+
+.active-daideng{background:#9ca3af}
+.active-biliu{background:#4c8c6b}
+.active-zanliu{background:#5b7fa6}
+.active-youyu{background:#c9891f}
+.active-xiangchu{background:#c96b4a}
+.active-yichu{background:#dc2626}
+
+.status-menu{position:fixed;z-index:300;background:#fff;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column;gap:4px;min-width:110px;border:1px solid #f0eae3}
+.status-menu button{border:none;background:#f6f2ee;border-radius:7px;padding:6px 10px;font-size:12px;text-align:left;display:flex;align-items:center;gap:7px;cursor:pointer;color:#3b332e}
+.status-menu button:hover{background:#ede6de}
+.status-menu .dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
+
+.add-card{display:flex;align-items:center;justify-content:center;background:#fffdfb;border:1.5px dashed #e0d5c9;color:#c3b5a7;font-size:32px;min-height:245px;font-weight:300}
 .add-card:hover{background:#fdf8f4;color:#c98b7a;border-color:#c98b7a}
 
 .dashboard{background:#fff;border-radius:16px;padding:18px 20px;margin-bottom:26px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
@@ -199,13 +210,22 @@ const SEVEN_DAYS = 7 * 86400000;
 const DEFAULT_SB_URL = 'https://sjuuwvhdlqtmzmgvxwva.supabase.co';
 const DEFAULT_SB_KEY = 'sb_publishable_PTi919Ft6xDdLMiwhISvCQ_20H4rCp6';
 
-const STATUS_OPTIONS = ['必留','暂留','犹豫出','想出','已出'];
+const STATUS_OPTIONS = ['待定','必留','暂留','犹豫出','想出','已出'];
 const STATUS_CLASS = {
+  '待定': 'active-daideng',
   '必留': 'active-biliu',
   '暂留': 'active-zanliu',
   '犹豫出': 'active-youyu',
   '想出': 'active-xiangchu',
   '已出': 'active-yichu',
+};
+const STATUS_HEX = {
+  '待定': '#9ca3af',
+  '必留': '#4c8c6b',
+  '暂留': '#5b7fa6',
+  '犹豫出': '#c9891f',
+  '想出': '#c96b4a',
+  '已出': '#dc2626',
 };
 
 let sbClient = null;
@@ -215,6 +235,7 @@ let deletedSizes = [];
 let records = [];
 let state = { tab: '汇总', sub: null, sub2: null };
 let activeCharts = [];
+let statusMenuEl = null;
 
 const urlCache = new Map();
 function getURL(file){
@@ -246,9 +267,29 @@ function getStatus(rec){
   if(f.status && STATUS_OPTIONS.includes(f.status)) return f.status;
   if(f.isCurrent === 'no') return '已出';
   if(f.sellPrice && String(f.sellPrice).trim() !== '') return '已出';
-  return '必留';
+  return '待定';
 }
 const isSold = rec => getStatus(rec) === '已出';
+
+/* ============ 价格与日期提取 ============ */
+function getBuyPriceNumber(r){
+  const f = r.f || {};
+  if(r.cat === 'head.progress') return parsePrice(f.basePrice) + parsePrice(f.makeupFee);
+  if(r.cat === 'makeupSlot') return parsePrice(f.makeupFee);
+  return parsePrice(f.buyPrice);
+}
+function getBuyDateStr(r){
+  const f = r.f || {};
+  if(r.cat === 'head.progress') return f.buyDate || '';
+  if(r.cat === 'makeupSlot') return f.sendDate || '';
+  return f.buyDate || f.boughtAt || '';
+}
+function getSellPriceNumber(r){
+  return parsePrice((r.f || {}).sellPrice);
+}
+function getSellDateStr(r){
+  return (r.f || {}).sellDate || '';
+}
 
 /* ============ 分类配置 ============ */
 const CATS = {
@@ -576,6 +617,7 @@ const trashRecords = () => records.filter(r => !!r.f._deletedAt);
 function render(){
   activeCharts.forEach(c => { try{ c.destroy(); }catch(e){} });
   activeCharts = [];
+  closeStatusMenu();
   renderSizeTabs();
   renderSubTabs();
   renderContent();
@@ -723,34 +765,13 @@ function renderCategory(host, sizeName, catId){
   host.appendChild(grid);
 }
 
-/* ============ 统计计算 ============ */
+/* ============ 统计计算（未填日期不补时间） ============ */
 function getItemBuyInfo(r){
-  const f = r.f || {};
-  if(r.cat === 'head.progress'){
-    const p = parsePrice(f.basePrice) + parsePrice(f.makeupFee);
-    const d = f.buyDate || (r.createdAt ? new Date(r.createdAt).toISOString().slice(0, 10) : '');
-    return { amount: p, date: d };
-  }
-  if(r.cat === 'makeupSlot'){
-    return {
-      amount: parsePrice(f.makeupFee),
-      date: f.sendDate || '',
-    };
-  }
-  return {
-    amount: parsePrice(f.buyPrice),
-    date: f.buyDate || f.boughtAt || (r.createdAt ? new Date(r.createdAt).toISOString().slice(0, 10) : ''),
-  };
+  return { amount: getBuyPriceNumber(r), date: getBuyDateStr(r) };
 }
 function getItemSellInfo(r){
-  const f = r.f || {};
-  if(getStatus(r) === '已出'){
-    return {
-      amount: parsePrice(f.sellPrice),
-      date: f.sellDate || ''
-    };
-  }
-  return { amount: 0, date: '' };
+  if(getStatus(r) !== '已出') return { amount: 0, date: '' };
+  return { amount: getSellPriceNumber(r), date: getSellDateStr(r) };
 }
 
 function calcStats(list){
@@ -815,12 +836,11 @@ function registerChart(el, type, labels, datasets){
   activeCharts.push(chart);
 }
 
-/* ============ 汇总界面（全局 + 分尺寸） ============ */
+/* ============ 汇总界面（全局 + 分尺寸，不铺开卡片） ============ */
 function renderOverview(host){
   const allActive = activeRecords();
   const g = calcStats(allActive);
 
-  // 全局统计面板
   const dash = document.createElement('div');
   dash.className = 'dashboard';
   dash.innerHTML = `
@@ -859,7 +879,6 @@ function renderOverview(host){
   `;
   host.appendChild(dash);
 
-  // 全局图表
   setTimeout(() => {
     const sizeKeys = Object.keys(g.sizeStats);
     const catKeys = Object.keys(g.catStats);
@@ -880,7 +899,6 @@ function renderOverview(host){
     ]);
   }, 0);
 
-  // 每个尺寸独立的统计区块（不再重复展示卡片）
   const chartTasks = [];
   [...sizes, '通用'].forEach((sz, idx) => {
     const list = allActive.filter(r => r.size === sz);
@@ -948,6 +966,7 @@ function renderOverview(host){
   }
 }
 
+/* ============ 卡片与状态菜单 ============ */
 function makeCard(rec){
   const spec = CATS[rec.cat] || { title: () => '未命名', sub: () => '' };
   const st = getStatus(rec);
@@ -966,37 +985,80 @@ function makeCard(rec){
 
   const info = document.createElement('div');
   info.className = 'card-info';
-  let note = '';
-  if(st === '已出'){
-    if(rec.f && rec.f.sellPrice) note = `已出 ${fmtMoney(parsePrice(rec.f.sellPrice))}`;
-  } else if(['暂留','犹豫出','想出'].includes(st)){
-    if(rec.f && rec.f.idealPrice) note = `理想 ${fmtMoney(parsePrice(rec.f.idealPrice))}`;
-  }
-
   info.innerHTML =
     `<div class="card-name">${esc(spec.title(rec) || '未命名')}</div>` +
-    `<div class="card-sub">${esc(spec.sub ? spec.sub(rec) : '')}</div>` +
-    `<div class="card-note">${esc(note)}</div>`;
+    `<div class="card-sub">${esc(spec.sub ? spec.sub(rec) : '')}</div>`;
 
-  const bar = document.createElement('div');
-  bar.className = 'status-bar';
-  STATUS_OPTIONS.forEach(s => {
-    const b = document.createElement('button');
-    b.className = 'status-pill' + (s === st ? ' ' + STATUS_CLASS[s] : '');
-    b.textContent = s;
-    b.title = `设为「${s}」`;
-    b.onclick = async e => {
-      e.stopPropagation();
-      await quickSetStatus(rec, s);
-    };
-    bar.appendChild(b);
-  });
-  info.appendChild(bar);
+  const row = document.createElement('div');
+  row.className = 'card-status-row';
 
+  const tag = document.createElement('button');
+  tag.className = 'status-tag ' + STATUS_CLASS[st];
+  tag.textContent = st;
+  tag.title = '点击切换状态';
+  tag.onclick = e => {
+    e.stopPropagation();
+    showStatusMenu(rec, tag, st);
+  };
+  row.appendChild(tag);
+
+  const buyVal = getBuyPriceNumber(rec);
+  const buyEl = document.createElement('span');
+  buyEl.className = 'price-buy';
+  buyEl.textContent = `购入 ${buyVal > 0 ? fmtMoney(buyVal) : '未填'}`;
+  row.appendChild(buyEl);
+
+  if(st === '已出'){
+    const sellVal = getSellPriceNumber(rec);
+    const sellEl = document.createElement('span');
+    sellEl.className = 'price-sell';
+    sellEl.textContent = `售出 ${sellVal > 0 ? fmtMoney(sellVal) : '未填'}`;
+    row.appendChild(sellEl);
+  } else if(['暂留','犹豫出','想出'].includes(st)){
+    const ideal = parsePrice(rec.f.idealPrice);
+    const idealEl = document.createElement('span');
+    idealEl.className = 'price-ideal';
+    idealEl.style.color = STATUS_HEX[st] || '#7b6f66';
+    idealEl.textContent = `理想 ${ideal > 0 ? fmtMoney(ideal) : '未填'}`;
+    row.appendChild(idealEl);
+  }
+
+  info.appendChild(row);
   card.appendChild(thumb);
   card.appendChild(info);
   card.onclick = () => openDetail(rec);
   return card;
+}
+
+function closeStatusMenu(){
+  if(statusMenuEl){
+    statusMenuEl.remove();
+    statusMenuEl = null;
+  }
+}
+
+function showStatusMenu(rec, anchorEl, current){
+  closeStatusMenu();
+  const rect = anchorEl.getBoundingClientRect();
+  const menu = document.createElement('div');
+  menu.className = 'status-menu';
+  menu.style.left = Math.min(rect.left, window.innerWidth - 130) + 'px';
+  menu.style.top = Math.min(rect.bottom + 4, window.innerHeight - 210) + 'px';
+
+  STATUS_OPTIONS.forEach(s => {
+    const b = document.createElement('button');
+    b.innerHTML = `<span class="dot" style="background:${STATUS_HEX[s]}"></span>${s}`;
+    if(s === current) b.style.fontWeight = '700';
+    b.onclick = async e => {
+      e.stopPropagation();
+      closeStatusMenu();
+      await quickSetStatus(rec, s);
+    };
+    menu.appendChild(b);
+  });
+
+  document.body.appendChild(menu);
+  statusMenuEl = menu;
 }
 
 async function quickSetStatus(rec, status){
@@ -1094,8 +1156,8 @@ function fieldHTML(f, value){
 function openEditor(rec, catId, sizeName){
   editingRec = rec; editingCat = catId; editingSize = sizeName;
   const spec = CATS[catId];
-  const f = rec ? { ...rec.f } : { isCurrent: 'yes', status: '必留' };
-  const curStatus = rec ? getStatus(rec) : '必留';
+  const f = rec ? { ...rec.f } : { isCurrent: 'yes', status: '待定' };
+  const curStatus = rec ? getStatus(rec) : '待定';
   tmpFiles = rec ? (rec.files || []).map(x => ({ ...x })) : [];
   tmpCover = rec ? rec.coverFileId : null;
 
@@ -1108,7 +1170,7 @@ function openEditor(rec, catId, sizeName){
   html += '<div class="form-grid">';
   spec.fields.forEach(fld => { html += fieldHTML(fld, f[fld.k]); });
 
-  // 状态选择
+  // 状态
   html += `
     <label class="field"><span>状态</span>
       <select id="f_status">
@@ -1116,7 +1178,7 @@ function openEditor(rec, catId, sizeName){
       </select>
     </label>`;
 
-  // 理想售出价格（暂留/犹豫出/想出）
+  // 理想售出价格
   html += `
     <label class="field ideal-field"><span>理想售出价格</span>
       <input type="text" id="f_idealPrice" value="${esc(f.idealPrice || '')}">
@@ -1127,12 +1189,12 @@ function openEditor(rec, catId, sizeName){
     html += `<label class="field"><span>购入时间</span><input type="date" id="f_buyDate" value="${esc(f.buyDate || f.boughtAt || '')}"></label>`;
   }
 
-  // 已出相关字段
+  // 卖出价始终可见，填写后自动设为已出
   html += `
-    <label class="field sell-field"><span>卖出价</span>
+    <label class="field"><span>卖出价（填写后自动设为已出）</span>
       <input type="text" id="f_sellPrice" value="${esc(f.sellPrice || '')}">
     </label>
-    <label class="field sell-field"><span>售出时间</span>
+    <label class="field sell-date-field"><span>售出时间</span>
       <input type="date" id="f_sellDate" value="${esc(f.sellDate || '')}">
     </label>`;
 
@@ -1177,16 +1239,24 @@ function openEditor(rec, catId, sizeName){
   $('#btnCancel', box).onclick = closeModal;
   overlay.onclick = e => { if(e.target === overlay) closeModal(); };
 
-  // 状态切换显隐
   const statusSel = $('#f_status', box);
+  const sellPriceInput = $('#f_sellPrice', box);
+
   const syncStatusFields = () => {
     const st = statusSel.value;
     const showIdeal = ['暂留','犹豫出','想出'].includes(st);
-    const showSell = st === '已出';
+    const showSellDate = st === '已出';
     $$('.ideal-field', box).forEach(el => { el.style.display = showIdeal ? '' : 'none'; });
-    $$('.sell-field', box).forEach(el => { el.style.display = showSell ? '' : 'none'; });
+    $$('.sell-date-field', box).forEach(el => { el.style.display = showSellDate ? '' : 'none'; });
   };
+
   statusSel.onchange = syncStatusFields;
+  sellPriceInput.oninput = () => {
+    if(sellPriceInput.value.trim() !== '' && statusSel.value !== '已出'){
+      statusSel.value = '已出';
+      syncStatusFields();
+    }
+  };
   syncStatusFields();
 
   function applyShowIf(){
@@ -1237,8 +1307,6 @@ function openEditor(rec, catId, sizeName){
     newF.sellPrice = ($('#f_sellPrice', box)?.value || '').trim();
     newF.sellDate = ($('#f_sellDate', box)?.value || '').trim();
 
-    // 若之前有 sellPrice，但用户选了非已出，保留或清理视情况：
-    // 用户手动改成其他状态时，以状态为准；保留 sellPrice 但不计入统计
     if(spec.price){
       newF.buyDate = ($('#f_buyDate', box)?.value || '').trim();
     }
@@ -1246,12 +1314,8 @@ function openEditor(rec, catId, sizeName){
       newF.inProduction = $('#f_inProduction', box).value;
     }
 
-    // 自动规则：如果填了卖出价且状态不是其他手动状态（比如新增时默认必留但填了卖出价）
-    // 因为卖出价字段只在已出时显示，正常不会冲突；这里兜底：
-    if(newF.sellPrice && !newF.status){
-      newF.status = '已出';
-      newF.isCurrent = 'no';
-    }
+    // 兜底：若有卖出价但状态没选已出（例如手动改回后又保留卖出价），按用户最终状态为准
+    // 用户明确可改，因此不强制覆盖状态。
 
     const uploadedFiles = [];
     for(const f of tmpFiles){
@@ -1516,7 +1580,7 @@ async function completeMakeup(rec){
     cert: f.cert || '',
     buyPrice: f.basePrice || '',
     buyDate: f.buyDate || '',
-    status: '必留',
+    status: '待定',
     isCurrent: 'yes',
     sellPrice: '',
     sellDate: '',
@@ -1699,6 +1763,10 @@ async function importBackup(file){
 
 /* ============ 事件绑定 ============ */
 initSupabase();
+
+document.addEventListener('click', e => {
+  if(statusMenuEl && !statusMenuEl.contains(e.target)) closeStatusMenu();
+});
 
 $('#btnExport').onclick = exportBackup;
 $('#btnImport').onclick = () => $('#fileImport').click();
