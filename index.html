@@ -667,7 +667,7 @@ function openEditor(rec, catId, sizeName){
   function applyShowIf(){
     spec.fields.forEach(fld => {
       if(!fld.showIf) return;
-      const el = $('#f_' + fld.k, box), src = $('#f_' + f.showIf ? '' : 'f_' + fld.showIf.k, box);
+      const el = $('#f_' + fld.k, box), src = $('#f_' + fld.showIf.k, box);
       if(el && src) el.closest('.field').style.display = (src.value === fld.showIf.v) ? '' : 'none';
     });
   }
