@@ -42,20 +42,33 @@ main{padding:22px 20px 60px;max-width:1500px;margin:0 auto}
 .size-heading{font-size:15px;margin:34px 0 4px;padding-left:10px;border-left:3px solid #c98b7a}
 .section-title{font-size:12px;color:#a89b90;margin:18px 0 10px;font-weight:600;letter-spacing:.08em}
 .empty{color:#b3a79c;font-size:13px;padding:40px 0;text-align:center}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:18px}
 .card{background:#fff;border-radius:14px;overflow:hidden;cursor:pointer;position:relative;box-shadow:0 1px 4px rgba(0,0,0,.06);transition:transform .18s cubic-bezier(.2,.8,.3,1),box-shadow .18s}
 .card:hover{transform:scale(1.06);box-shadow:0 12px 30px rgba(0,0,0,.17);z-index:3}
 .thumb-box{aspect-ratio:1/1;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;border-bottom:1px solid #f0eae3}
 .thumb-box img,.thumb-box video{width:100%;height:100%;object-fit:cover;display:block}
 .card.sold .thumb-box img,.card.sold .thumb-box video{filter:grayscale(1) contrast(.95)}
-.card-info{padding:9px 11px 11px}
+.card-info{padding:9px 10px 9px}
 .card-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card-sub{font-size:11px;color:#a89b90;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:14px}
-.add-card{display:flex;align-items:center;justify-content:center;background:#fffdfb;border:1.5px dashed #e0d5c9;color:#c3b5a7;font-size:32px;min-height:210px;font-weight:300}
+.card-note{font-size:10.5px;color:#c98b7a;margin-top:3px;font-weight:600;min-height:13px}
+.status-bar{display:flex;gap:2px;margin-top:6px;padding-top:6px;border-top:1px solid #f4efe9}
+.status-pill{flex:1;font-size:10px;padding:3px 1px;border-radius:6px;border:none;background:#f4efe9;color:#9a8d82;text-align:center;white-space:nowrap;cursor:pointer;line-height:1.2}
+.status-pill:hover{background:#ece4dc}
+.status-pill.active-biliu{background:#4c8c6b;color:#fff}
+.status-pill.active-zanliu{background:#5b7fa6;color:#fff}
+.status-pill.active-youyu{background:#c9891f;color:#fff}
+.status-pill.active-xiangchu{background:#c96b4a;color:#fff}
+.status-pill.active-yichu{background:#8b7e74;color:#fff}
+.add-card{display:flex;align-items:center;justify-content:center;background:#fffdfb;border:1.5px dashed #e0d5c9;color:#c3b5a7;font-size:32px;min-height:235px;font-weight:300}
 .add-card:hover{background:#fdf8f4;color:#c98b7a;border-color:#c98b7a}
 
 .dashboard{background:#fff;border-radius:16px;padding:18px 20px;margin-bottom:26px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
 .dashboard h3{margin:0 0 14px;font-size:15px;display:flex;align-items:center;gap:8px}
+.size-dash-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.size-dash-head h3{margin:0}
+.size-dash-summary{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:#7b6f66}
+.size-dash-summary b{color:#3b332e}
 .stat-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
 .stat-card{background:#faf7f4;border-radius:12px;padding:14px 16px}
 .stat-card .label{font-size:11.5px;color:#a89b90;margin-bottom:6px}
@@ -72,7 +85,9 @@ main{padding:22px 20px 60px;max-width:1500px;margin:0 auto}
 .stat-table{width:100%;border-collapse:collapse;font-size:12px}
 .stat-table th,.stat-table td{padding:6px 8px;border-bottom:1px solid #eee7df;text-align:left;white-space:nowrap}
 .stat-table th{color:#a89b90;font-weight:600}
-.stat-table td.num{text-align:right;font-variant-numeric:tabular-nums}
+.stat-table td.num,.stat-table th.num{text-align:right;font-variant-numeric:tabular-nums}
+.size-dashboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;align-items:start}
+.size-dashboard-grid .chart-box,.size-dashboard-grid .stat-table-wrap{margin:0}
 
 .calendar{background:#fff;border-radius:14px;padding:16px 18px;margin-bottom:22px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
 .calendar h3{margin:0 0 12px;font-size:14px}
@@ -184,6 +199,15 @@ const SEVEN_DAYS = 7 * 86400000;
 const DEFAULT_SB_URL = 'https://sjuuwvhdlqtmzmgvxwva.supabase.co';
 const DEFAULT_SB_KEY = 'sb_publishable_PTi919Ft6xDdLMiwhISvCQ_20H4rCp6';
 
+const STATUS_OPTIONS = ['必留','暂留','犹豫出','想出','已出'];
+const STATUS_CLASS = {
+  '必留': 'active-biliu',
+  '暂留': 'active-zanliu',
+  '犹豫出': 'active-youyu',
+  '想出': 'active-xiangchu',
+  '已出': 'active-yichu',
+};
+
 let sbClient = null;
 let currentUser = null;
 let sizes = ['75叔', '三分女', '四分', '六分'];
@@ -216,6 +240,15 @@ function getCoverFile(rec){
   return rec.files[0];
 }
 const isVideo = f => (f.mime || '').startsWith('video');
+
+function getStatus(rec){
+  const f = rec.f || {};
+  if(f.status && STATUS_OPTIONS.includes(f.status)) return f.status;
+  if(f.isCurrent === 'no') return '已出';
+  if(f.sellPrice && String(f.sellPrice).trim() !== '') return '已出';
+  return '必留';
+}
+const isSold = rec => getStatus(rec) === '已出';
 
 /* ============ 分类配置 ============ */
 const CATS = {
@@ -690,30 +723,28 @@ function renderCategory(host, sizeName, catId){
   host.appendChild(grid);
 }
 
-/* ============ 汇总统计 ============ */
+/* ============ 统计计算 ============ */
 function getItemBuyInfo(r){
   const f = r.f || {};
   if(r.cat === 'head.progress'){
     const p = parsePrice(f.basePrice) + parsePrice(f.makeupFee);
     const d = f.buyDate || (r.createdAt ? new Date(r.createdAt).toISOString().slice(0, 10) : '');
-    return { amount: p, date: d, label: (f.name || f.mold || '妆期中') + '（素头+妆费）' };
+    return { amount: p, date: d };
   }
   if(r.cat === 'makeupSlot'){
     return {
       amount: parsePrice(f.makeupFee),
       date: f.sendDate || '',
-      label: (f.artist || '妆额')
     };
   }
   return {
     amount: parsePrice(f.buyPrice),
     date: f.buyDate || f.boughtAt || (r.createdAt ? new Date(r.createdAt).toISOString().slice(0, 10) : ''),
-    label: (CATS[r.cat]?.title(r) || '未命名')
   };
 }
 function getItemSellInfo(r){
   const f = r.f || {};
-  if(f.isCurrent === 'no'){
+  if(getStatus(r) === '已出'){
     return {
       amount: parsePrice(f.sellPrice),
       date: f.sellDate || ''
@@ -722,22 +753,19 @@ function getItemSellInfo(r){
   return { amount: 0, date: '' };
 }
 
-function renderOverview(host){
-  const recs = activeRecords().filter(r => r.size === '通用' || sizes.includes(r.size));
-
+function calcStats(list){
   let totalBuy = 0, totalSell = 0, currentCount = 0, soldCount = 0;
   const sizeStats = {};
   const catStats = {};
   const monthStats = {};
 
-  recs.forEach(r => {
+  list.forEach(r => {
     const buyInfo = getItemBuyInfo(r);
     const sellInfo = getItemSellInfo(r);
     totalBuy += buyInfo.amount;
     totalSell += sellInfo.amount;
 
-    const isSold = r.f && r.f.isCurrent === 'no';
-    if(isSold) soldCount++; else currentCount++;
+    if(isSold(r)) soldCount++; else currentCount++;
 
     const sz = r.size || '未分类';
     if(!sizeStats[sz]) sizeStats[sz] = { buy: 0, sell: 0, count: 0 };
@@ -763,112 +791,156 @@ function renderOverview(host){
     }
   });
 
-  const net = totalBuy - totalSell;
+  return {
+    totalBuy, totalSell, net: totalBuy - totalSell,
+    currentCount, soldCount, sizeStats, catStats, monthStats
+  };
+}
 
+function registerChart(el, type, labels, datasets){
+  if(!el || !window.Chart) return;
+  const chart = new Chart(el, {
+    type,
+    data: { labels, datasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+      scales: type === 'bar' ? {
+        y: { beginAtZero: true, ticks: { font: { size: 10 } } },
+        x: { ticks: { font: { size: 10 } } }
+      } : {}
+    }
+  });
+  activeCharts.push(chart);
+}
+
+/* ============ 汇总界面（全局 + 分尺寸） ============ */
+function renderOverview(host){
+  const allActive = activeRecords();
+  const g = calcStats(allActive);
+
+  // 全局统计面板
   const dash = document.createElement('div');
   dash.className = 'dashboard';
   dash.innerHTML = `
-    <h3>📊 财务与数量汇总</h3>
+    <h3>📊 全局财务与数量汇总</h3>
     <div class="stat-cards">
-      <div class="stat-card"><div class="label">总购入支出（含妆费）</div><div class="val bad">${fmtMoney(totalBuy)}</div></div>
-      <div class="stat-card"><div class="label">总售出回血</div><div class="val good">${fmtMoney(totalSell)}</div></div>
-      <div class="stat-card"><div class="label">净支出（购入-售出）</div><div class="val">${fmtMoney(net)}</div></div>
-      <div class="stat-card"><div class="label">当前在手上</div><div class="val">${currentCount} 件</div></div>
-      <div class="stat-card"><div class="label">已售出</div><div class="val">${soldCount} 件</div></div>
+      <div class="stat-card"><div class="label">总购入支出（含妆费）</div><div class="val bad">${fmtMoney(g.totalBuy)}</div></div>
+      <div class="stat-card"><div class="label">总售出回血</div><div class="val good">${fmtMoney(g.totalSell)}</div></div>
+      <div class="stat-card"><div class="label">净支出（购入-售出）</div><div class="val">${fmtMoney(g.net)}</div></div>
+      <div class="stat-card"><div class="label">当前在手上</div><div class="val">${g.currentCount} 件</div></div>
+      <div class="stat-card"><div class="label">已出</div><div class="val">${g.soldCount} 件</div></div>
     </div>
 
     <div class="charts-grid">
       <div class="chart-box"><h4>各尺寸购入 / 售出对比</h4><canvas id="chartSize"></canvas></div>
       <div class="chart-box"><h4>各类别购入 / 售出对比</h4><canvas id="chartCat"></canvas></div>
-      <div class="chart-box"><h4>每月支出 / 回血趋势</h4><canvas id="chartMonth"></canvas></div>
+      <div class="chart-box"><h4>全局每月支出 / 回血趋势</h4><canvas id="chartMonth"></canvas></div>
     </div>
 
     <div class="stat-tables">
       <div class="stat-table-wrap">
         <h4>按尺寸明细</h4>
-        <table class="stat-table"><thead><tr><th>尺寸</th><th class="num">数量</th><th class="num">购入</th><th class="num">售出</th></tr></thead>
-        <tbody>${Object.entries(sizeStats).map(([k,v]) => `<tr><td>${esc(k)}</td><td class="num">${v.count}</td><td class="num">${fmtMoney(v.buy)}</td><td class="num">${fmtMoney(v.sell)}</td></tr>`).join('') || '<tr><td colspan="4" style="color:#b3a79c">暂无数据</td></tr>'}</tbody></table>
+        <table class="stat-table"><thead><tr><th>尺寸</th><th class="num">数量</th><th class="num">购入</th><th class="num">售出</th><th class="num">净支出</th></tr></thead>
+        <tbody>${Object.entries(g.sizeStats).map(([k,v]) => `<tr><td>${esc(k)}</td><td class="num">${v.count}</td><td class="num">${fmtMoney(v.buy)}</td><td class="num">${fmtMoney(v.sell)}</td><td class="num">${fmtMoney(v.buy - v.sell)}</td></tr>`).join('') || '<tr><td colspan="5" style="color:#b3a79c">暂无数据</td></tr>'}</tbody></table>
       </div>
       <div class="stat-table-wrap">
         <h4>按种类明细</h4>
-        <table class="stat-table"><thead><tr><th>种类</th><th class="num">数量</th><th class="num">购入</th><th class="num">售出</th></tr></thead>
-        <tbody>${Object.entries(catStats).map(([k,v]) => `<tr><td>${esc(k)}</td><td class="num">${v.count}</td><td class="num">${fmtMoney(v.buy)}</td><td class="num">${fmtMoney(v.sell)}</td></tr>`).join('') || '<tr><td colspan="4" style="color:#b3a79c">暂无数据</td></tr>'}</tbody></table>
+        <table class="stat-table"><thead><tr><th>种类</th><th class="num">数量</th><th class="num">购入</th><th class="num">售出</th><th class="num">净支出</th></tr></thead>
+        <tbody>${Object.entries(g.catStats).map(([k,v]) => `<tr><td>${esc(k)}</td><td class="num">${v.count}</td><td class="num">${fmtMoney(v.buy)}</td><td class="num">${fmtMoney(v.sell)}</td><td class="num">${fmtMoney(v.buy - v.sell)}</td></tr>`).join('') || '<tr><td colspan="5" style="color:#b3a79c">暂无数据</td></tr>'}</tbody></table>
       </div>
       <div class="stat-table-wrap">
-        <h4>按月份开支总结</h4>
+        <h4>全局按月份开支总结</h4>
         <table class="stat-table"><thead><tr><th>月份</th><th class="num">当月购入</th><th class="num">当月售出</th><th class="num">当月净支出</th></tr></thead>
-        <tbody>${Object.entries(monthStats).sort((a,b) => a[0].localeCompare(b[0])).map(([k,v]) => `<tr><td>${esc(k)}</td><td class="num">${fmtMoney(v.buy)}</td><td class="num">${fmtMoney(v.sell)}</td><td class="num">${fmtMoney(v.buy - v.sell)}</td></tr>`).join('') || '<tr><td colspan="4" style="color:#b3a79c">暂无数据</td></tr>'}</tbody></table>
+        <tbody>${Object.entries(g.monthStats).sort((a,b) => a[0].localeCompare(b[0])).map(([k,v]) => `<tr><td>${esc(k)}</td><td class="num">${fmtMoney(v.buy)}</td><td class="num">${fmtMoney(v.sell)}</td><td class="num">${fmtMoney(v.buy - v.sell)}</td></tr>`).join('') || '<tr><td colspan="4" style="color:#b3a79c">暂无数据</td></tr>'}</tbody></table>
       </div>
     </div>
   `;
   host.appendChild(dash);
 
+  // 全局图表
   setTimeout(() => {
-    if(!window.Chart) return;
-    const sizeKeys = Object.keys(sizeStats);
-    const catKeys = Object.keys(catStats);
-    const monthKeys = Object.keys(monthStats).filter(k => k !== '未填日期').sort();
-    if(monthKeys.includes('未填日期')) monthKeys.push('未填日期');
+    const sizeKeys = Object.keys(g.sizeStats);
+    const catKeys = Object.keys(g.catStats);
+    const monthKeys = Object.keys(g.monthStats).filter(k => k !== '未填日期').sort();
+    if(g.monthStats['未填日期']) monthKeys.push('未填日期');
 
-    const makeChart = (id, type, labels, datasets) => {
-      const el = document.getElementById(id);
-      if(!el) return;
-      const chart = new Chart(el, {
-        type,
-        data: { labels, datasets },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
-          scales: type === 'bar' ? { y: { beginAtZero: true, ticks: { font: { size: 10 } } }, x: { ticks: { font: { size: 10 } } } } : {}
-        }
-      });
-      activeCharts.push(chart);
-    };
-
-    makeChart('chartSize', 'bar', sizeKeys, [
-      { label: '购入', data: sizeKeys.map(k => sizeStats[k].buy), backgroundColor: '#c98b7a' },
-      { label: '售出', data: sizeKeys.map(k => sizeStats[k].sell), backgroundColor: '#7ea88c' }
+    registerChart($('#chartSize'), 'bar', sizeKeys, [
+      { label: '购入', data: sizeKeys.map(k => g.sizeStats[k].buy), backgroundColor: '#c98b7a' },
+      { label: '售出', data: sizeKeys.map(k => g.sizeStats[k].sell), backgroundColor: '#7ea88c' }
     ]);
-    makeChart('chartCat', 'bar', catKeys, [
-      { label: '购入', data: catKeys.map(k => catStats[k].buy), backgroundColor: '#c98b7a' },
-      { label: '售出', data: catKeys.map(k => catStats[k].sell), backgroundColor: '#7ea88c' }
+    registerChart($('#chartCat'), 'bar', catKeys, [
+      { label: '购入', data: catKeys.map(k => g.catStats[k].buy), backgroundColor: '#c98b7a' },
+      { label: '售出', data: catKeys.map(k => g.catStats[k].sell), backgroundColor: '#7ea88c' }
     ]);
-    makeChart('chartMonth', 'line', monthKeys, [
-      { label: '当月购入', data: monthKeys.map(k => monthStats[k].buy), borderColor: '#c98b7a', backgroundColor: 'rgba(201,139,122,.15)', fill: true, tension: .3 },
-      { label: '当月售出', data: monthKeys.map(k => monthStats[k].sell), borderColor: '#7ea88c', backgroundColor: 'rgba(126,168,140,.15)', fill: true, tension: .3 }
+    registerChart($('#chartMonth'), 'line', monthKeys, [
+      { label: '当月购入', data: monthKeys.map(k => g.monthStats[k].buy), borderColor: '#c98b7a', backgroundColor: 'rgba(201,139,122,.15)', fill: true, tension: .3 },
+      { label: '当月售出', data: monthKeys.map(k => g.monthStats[k].sell), borderColor: '#7ea88c', backgroundColor: 'rgba(126,168,140,.15)', fill: true, tension: .3 }
     ]);
   }, 0);
 
-  let any = false;
-  [...sizes, '通用'].forEach(sz => {
-    const tabs = sz === '通用' ? U_TABS : SIZE_TABS;
-    const cats = tabs.flatMap(t => t.cats);
-    const all = activeRecords().filter(r => r.size === sz);
-    if(!all.length) return;
-    any = true;
+  // 每个尺寸独立的统计区块（不再重复展示卡片）
+  const chartTasks = [];
+  [...sizes, '通用'].forEach((sz, idx) => {
+    const list = allActive.filter(r => r.size === sz);
+    const s = calcStats(list);
 
-    const h = document.createElement('h2');
-    h.className = 'size-heading';
-    h.textContent = sz;
-    host.appendChild(h);
+    const sec = document.createElement('div');
+    sec.className = 'dashboard';
+    const catKeys = Object.keys(s.catStats);
+    const monthKeys = Object.keys(s.monthStats).filter(k => k !== '未填日期').sort();
+    if(s.monthStats['未填日期']) monthKeys.push('未填日期');
 
-    cats.forEach(c => {
-      const list = all.filter(r => r.cat === c.id)
-        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      if(!list.length) return;
-      const t = document.createElement('div');
-      t.className = 'section-title';
-      t.textContent = c.label;
-      host.appendChild(t);
-      const grid = document.createElement('div');
-      grid.className = 'grid';
-      list.forEach(r => grid.appendChild(makeCard(r)));
-      host.appendChild(grid);
-    });
+    sec.innerHTML = `
+      <div class="size-dash-head">
+        <h3>📐 ${esc(sz)}</h3>
+        <div class="size-dash-summary">
+          <span>共 <b>${list.length}</b> 件</span>
+          <span>购入 <b>${fmtMoney(s.totalBuy)}</b></span>
+          <span>售出 <b>${fmtMoney(s.totalSell)}</b></span>
+          <span>净支出 <b>${fmtMoney(s.net)}</b></span>
+        </div>
+      </div>
+      ${list.length ? `
+      <div class="size-dashboard-grid">
+        <div class="stat-table-wrap">
+          <h4>各类别购入 / 售出总结</h4>
+          <table class="stat-table">
+            <thead><tr><th>类别</th><th class="num">数量</th><th class="num">购入</th><th class="num">售出</th><th class="num">净支出</th></tr></thead>
+            <tbody>
+              ${catKeys.map(k => {
+                const v = s.catStats[k];
+                return `<tr><td>${esc(k)}</td><td class="num">${v.count}</td><td class="num">${fmtMoney(v.buy)}</td><td class="num">${fmtMoney(v.sell)}</td><td class="num">${fmtMoney(v.buy - v.sell)}</td></tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div class="chart-box">
+          <h4>在这个尺寸上每月的开销趋势</h4>
+          <canvas id="chartSizeMonth_${idx}"></canvas>
+        </div>
+      </div>` : '<div class="empty" style="padding:18px 0">这个尺寸暂时没有记录</div>'}
+    `;
+    host.appendChild(sec);
+
+    if(list.length){
+      chartTasks.push({ idx, monthKeys, monthStats: s.monthStats });
+    }
   });
 
-  if(!any){
+  setTimeout(() => {
+    chartTasks.forEach(task => {
+      const { idx, monthKeys, monthStats } = task;
+      const el = document.getElementById('chartSizeMonth_' + idx);
+      registerChart(el, 'line', monthKeys, [
+        { label: '当月购入', data: monthKeys.map(k => monthStats[k].buy), borderColor: '#c98b7a', backgroundColor: 'rgba(201,139,122,.15)', fill: true, tension: .3 },
+        { label: '当月售出', data: monthKeys.map(k => monthStats[k].sell), borderColor: '#7ea88c', backgroundColor: 'rgba(126,168,140,.15)', fill: true, tension: .3 }
+      ]);
+    });
+  }, 0);
+
+  if(!allActive.length){
     const e = document.createElement('div');
     e.className = 'empty';
     e.textContent = '还没有任何记录，选一个尺寸点「+」创建第一张卡片吧 ✨';
@@ -878,8 +950,9 @@ function renderOverview(host){
 
 function makeCard(rec){
   const spec = CATS[rec.cat] || { title: () => '未命名', sub: () => '' };
+  const st = getStatus(rec);
   const card = document.createElement('div');
-  card.className = 'card' + ((rec.f && rec.f.isCurrent === 'no') ? ' sold' : '');
+  card.className = 'card' + (st === '已出' ? ' sold' : '');
 
   const cover = getCoverFile(rec);
   const thumb = document.createElement('div');
@@ -893,14 +966,65 @@ function makeCard(rec){
 
   const info = document.createElement('div');
   info.className = 'card-info';
+  let note = '';
+  if(st === '已出'){
+    if(rec.f && rec.f.sellPrice) note = `已出 ${fmtMoney(parsePrice(rec.f.sellPrice))}`;
+  } else if(['暂留','犹豫出','想出'].includes(st)){
+    if(rec.f && rec.f.idealPrice) note = `理想 ${fmtMoney(parsePrice(rec.f.idealPrice))}`;
+  }
+
   info.innerHTML =
     `<div class="card-name">${esc(spec.title(rec) || '未命名')}</div>` +
-    `<div class="card-sub">${esc(spec.sub ? spec.sub(rec) : '')}</div>`;
+    `<div class="card-sub">${esc(spec.sub ? spec.sub(rec) : '')}</div>` +
+    `<div class="card-note">${esc(note)}</div>`;
+
+  const bar = document.createElement('div');
+  bar.className = 'status-bar';
+  STATUS_OPTIONS.forEach(s => {
+    const b = document.createElement('button');
+    b.className = 'status-pill' + (s === st ? ' ' + STATUS_CLASS[s] : '');
+    b.textContent = s;
+    b.title = `设为「${s}」`;
+    b.onclick = async e => {
+      e.stopPropagation();
+      await quickSetStatus(rec, s);
+    };
+    bar.appendChild(b);
+  });
+  info.appendChild(bar);
 
   card.appendChild(thumb);
   card.appendChild(info);
   card.onclick = () => openDetail(rec);
   return card;
+}
+
+async function quickSetStatus(rec, status){
+  if(!sbClient || !currentUser) return;
+  const nf = { ...rec.f, status };
+
+  if(status === '已出'){
+    nf.isCurrent = 'no';
+    if(!nf.sellPrice){
+      const p = prompt('已标记为「已出」，请输入卖出价（可留空，之后也可编辑）：', '');
+      if(p !== null) nf.sellPrice = p.trim();
+    }
+  } else {
+    nf.isCurrent = 'yes';
+    if(['暂留','犹豫出','想出'].includes(status) && !nf.idealPrice){
+      const p = prompt(`已标记为「${status}」，请输入理想售出价格（可留空，之后也可编辑）：`, '');
+      if(p !== null) nf.idealPrice = p.trim();
+    }
+  }
+
+  const { error } = await sbClient.from('items').update({
+    fields: nf,
+    updated_at: new Date().toISOString()
+  }).eq('id', rec.id);
+
+  if(error){ alert('更新失败：' + error.message); return; }
+  rec.f = nf;
+  render();
 }
 
 function renderCalendar(host, sizeName){
@@ -970,7 +1094,8 @@ function fieldHTML(f, value){
 function openEditor(rec, catId, sizeName){
   editingRec = rec; editingCat = catId; editingSize = sizeName;
   const spec = CATS[catId];
-  const f = rec ? { ...rec.f } : { isCurrent: 'yes' };
+  const f = rec ? { ...rec.f } : { isCurrent: 'yes', status: '必留' };
+  const curStatus = rec ? getStatus(rec) : '必留';
   tmpFiles = rec ? (rec.files || []).map(x => ({ ...x })) : [];
   tmpCover = rec ? rec.coverFileId : null;
 
@@ -983,18 +1108,34 @@ function openEditor(rec, catId, sizeName){
   html += '<div class="form-grid">';
   spec.fields.forEach(fld => { html += fieldHTML(fld, f[fld.k]); });
 
+  // 状态选择
+  html += `
+    <label class="field"><span>状态</span>
+      <select id="f_status">
+        ${STATUS_OPTIONS.map(s => `<option value="${s}"${s === curStatus ? ' selected' : ''}>${s}</option>`).join('')}
+      </select>
+    </label>`;
+
+  // 理想售出价格（暂留/犹豫出/想出）
+  html += `
+    <label class="field ideal-field"><span>理想售出价格</span>
+      <input type="text" id="f_idealPrice" value="${esc(f.idealPrice || '')}">
+    </label>`;
+
+  // 购入时间（price 类）
   if(spec.price){
-    html += `
-      <label class="field"><span>是否为当前人口</span>
-        <select id="f_isCurrent">
-          <option value="yes"${f.isCurrent !== 'no' ? ' selected' : ''}>是（还在手上）</option>
-          <option value="no"${f.isCurrent === 'no' ? ' selected' : ''}>否（已卖出）</option>
-        </select>
-      </label>
-      <label class="field"><span>购入时间</span><input type="date" id="f_buyDate" value="${esc(f.buyDate || f.boughtAt || '')}"></label>
-      <label class="field sell-field"><span>卖出价</span><input type="text" id="f_sellPrice" value="${esc(f.sellPrice || '')}"></label>
-      <label class="field sell-field"><span>售出时间</span><input type="date" id="f_sellDate" value="${esc(f.sellDate || '')}"></label>`;
+    html += `<label class="field"><span>购入时间</span><input type="date" id="f_buyDate" value="${esc(f.buyDate || f.boughtAt || '')}"></label>`;
   }
+
+  // 已出相关字段
+  html += `
+    <label class="field sell-field"><span>卖出价</span>
+      <input type="text" id="f_sellPrice" value="${esc(f.sellPrice || '')}">
+    </label>
+    <label class="field sell-field"><span>售出时间</span>
+      <input type="date" id="f_sellDate" value="${esc(f.sellDate || '')}">
+    </label>`;
+
   if(spec.inProduction){
     html += `
       <label class="field"><span>是否在工期中</span>
@@ -1036,15 +1177,17 @@ function openEditor(rec, catId, sizeName){
   $('#btnCancel', box).onclick = closeModal;
   overlay.onclick = e => { if(e.target === overlay) closeModal(); };
 
-  if(spec.price){
-    const curSel = $('#f_isCurrent', box);
-    const sync = () => {
-      const showSell = curSel.value === 'no';
-      $$('.sell-field', box).forEach(el => { el.style.display = showSell ? '' : 'none'; });
-    };
-    curSel.onchange = sync;
-    sync();
-  }
+  // 状态切换显隐
+  const statusSel = $('#f_status', box);
+  const syncStatusFields = () => {
+    const st = statusSel.value;
+    const showIdeal = ['暂留','犹豫出','想出'].includes(st);
+    const showSell = st === '已出';
+    $$('.ideal-field', box).forEach(el => { el.style.display = showIdeal ? '' : 'none'; });
+    $$('.sell-field', box).forEach(el => { el.style.display = showSell ? '' : 'none'; });
+  };
+  statusSel.onchange = syncStatusFields;
+  syncStatusFields();
 
   function applyShowIf(){
     spec.fields.forEach(fld => {
@@ -1086,14 +1229,28 @@ function openEditor(rec, catId, sizeName){
       const el = $('#f_' + fld.k, box);
       if(el) newF[fld.k] = (el.value || '').trim();
     });
+
+    const st = statusSel.value;
+    newF.status = st;
+    newF.isCurrent = st === '已出' ? 'no' : 'yes';
+    newF.idealPrice = ($('#f_idealPrice', box)?.value || '').trim();
+    newF.sellPrice = ($('#f_sellPrice', box)?.value || '').trim();
+    newF.sellDate = ($('#f_sellDate', box)?.value || '').trim();
+
+    // 若之前有 sellPrice，但用户选了非已出，保留或清理视情况：
+    // 用户手动改成其他状态时，以状态为准；保留 sellPrice 但不计入统计
     if(spec.price){
-      newF.isCurrent = $('#f_isCurrent', box).value;
-      newF.buyDate = ($('#f_buyDate', box).value || '').trim();
-      newF.sellPrice = ($('#f_sellPrice', box).value || '').trim();
-      newF.sellDate = ($('#f_sellDate', box).value || '').trim();
+      newF.buyDate = ($('#f_buyDate', box)?.value || '').trim();
     }
     if(spec.inProduction){
       newF.inProduction = $('#f_inProduction', box).value;
+    }
+
+    // 自动规则：如果填了卖出价且状态不是其他手动状态（比如新增时默认必留但填了卖出价）
+    // 因为卖出价字段只在已出时显示，正常不会冲突；这里兜底：
+    if(newF.sellPrice && !newF.status){
+      newF.status = '已出';
+      newF.isCurrent = 'no';
     }
 
     const uploadedFiles = [];
@@ -1230,7 +1387,7 @@ function openDetail(rec){
   $('#dTitle', box).textContent = spec.title(rec) || '未命名';
 
   const kv = $('#dFields', box);
-  const sold = rec.f && rec.f.isCurrent === 'no';
+  const st = getStatus(rec);
   spec.fields.forEach(fld => {
     const v = rec.f ? rec.f[fld.k] : '';
     if(!v) return;
@@ -1240,27 +1397,36 @@ function openDetail(rec){
     kv.appendChild(d);
   });
 
+  const dStatus = document.createElement('div');
+  dStatus.className = 'kv';
+  dStatus.innerHTML = `<span>状态</span><b>${esc(st)}</b>`;
+  kv.appendChild(dStatus);
+
+  if(['暂留','犹豫出','想出'].includes(st) && rec.f.idealPrice){
+    const dIdeal = document.createElement('div');
+    dIdeal.className = 'kv';
+    dIdeal.innerHTML = `<span>理想售出价格</span><b>${esc(rec.f.idealPrice)}</b>`;
+    kv.appendChild(dIdeal);
+  }
+
   if(spec.price){
     const d0 = document.createElement('div');
     d0.className = 'kv';
     d0.innerHTML = `<span>购入时间</span><b>${esc(rec.f.buyDate || rec.f.boughtAt || '未填')}</b>`;
     kv.appendChild(d0);
-
-    const d1 = document.createElement('div');
-    d1.className = 'kv';
-    d1.innerHTML = `<span>是否为当前人口</span><b>${sold ? '否（已卖出）' : '是'}</b>`;
-    kv.appendChild(d1);
-    if(sold){
-      const d2 = document.createElement('div');
-      d2.className = 'kv';
-      d2.innerHTML = `<span>卖出价</span><b>${esc(rec.f.sellPrice || '未填')}</b>`;
-      kv.appendChild(d2);
-      const d3 = document.createElement('div');
-      d3.className = 'kv';
-      d3.innerHTML = `<span>售出时间</span><b>${esc(rec.f.sellDate || '未填')}</b>`;
-      kv.appendChild(d3);
-    }
   }
+
+  if(st === '已出'){
+    const d2 = document.createElement('div');
+    d2.className = 'kv';
+    d2.innerHTML = `<span>卖出价</span><b>${esc(rec.f.sellPrice || '未填')}</b>`;
+    kv.appendChild(d2);
+    const d3 = document.createElement('div');
+    d3.className = 'kv';
+    d3.innerHTML = `<span>售出时间</span><b>${esc(rec.f.sellDate || '未填')}</b>`;
+    kv.appendChild(d3);
+  }
+
   if(spec.inProduction){
     const d = document.createElement('div');
     d.className = 'kv';
@@ -1270,7 +1436,7 @@ function openDetail(rec){
 
   const stage = $('#stage', box);
   const strip = $('#strip', box);
-  if(sold) stage.classList.add('sold');
+  if(st === '已出') stage.classList.add('sold');
 
   function showStage(i){
     const f = files[i];
@@ -1350,6 +1516,7 @@ async function completeMakeup(rec){
     cert: f.cert || '',
     buyPrice: f.basePrice || '',
     buyDate: f.buyDate || '',
+    status: '必留',
     isCurrent: 'yes',
     sellPrice: '',
     sellDate: '',
