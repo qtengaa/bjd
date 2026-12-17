@@ -129,7 +129,7 @@ const todayStr = () => new Date().toISOString().slice(0, 10);
 const DEFAULT_SB_URL = 'https://sjuuwvhdlqtmzmgvxwva.supabase.co';
 const DEFAULT_SB_KEY = 'sb_publishable_PTi919Ft6xDdLMiwhISvCQ_20H4rCp6';
 
-let supabase = null;
+let sbClient = null;
 let currentUser = null;
 let sizes = ['75叔', '三分女', '四分', '六分'];
 let records = [];
@@ -144,8 +144,8 @@ function getURL(file){
     urlCache.set(file.id, u);
     return u;
   }
-  if(file.path && supabase){
-    const { data } = supabase.storage.from('bjd-files').getPublicUrl(file.path);
+  if(file.path && sbClient){
+    const { data } = sbClient.storage.from('bjd-files').getPublicUrl(file.path);
     return data.publicUrl;
   }
   return '';
@@ -346,19 +346,19 @@ function renderAuthScreen(showConfig = false){
   const btnLogin = $('#btnLogin');
   const btnSignup = $('#btnSignup');
   if(btnLogin) btnLogin.onclick = async () => {
-    if(!supabase){ alert('请先配置数据库'); return; }
+    if(!sbClient){ alert('请先配置数据库'); return; }
     const email = $('#authEmail').value.trim();
     const password = $('#authPass').value;
     if(!email || !password){ alert('请填写邮箱和密码'); return; }
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { error } = await sbClient.auth.signInWithPassword({ email, password });
     if(error){ alert('登录失败：' + error.message); return; }
   };
   if(btnSignup) btnSignup.onclick = async () => {
-    if(!supabase){ alert('请先配置数据库'); return; }
+    if(!sbClient){ alert('请先配置数据库'); return; }
     const email = $('#authEmail').value.trim();
     const password = $('#authPass').value;
     if(!email || !password || password.length < 6){ alert('请填写邮箱和至少6位密码'); return; }
-    const { data, error } = await supabase.auth.signUp({ email, password });
+    const { data, error } = await sbClient.auth.signUp({ email, password });
     if(error){ alert('注册失败：' + error.message); return; }
     if(data.user && !data.session){
       alert('注册成功！请去邮箱点击确认链接，然后回来登录。');
@@ -372,8 +372,8 @@ function initSupabase(){
   const u = localStorage.getItem('bjd_sb_url') || DEFAULT_SB_URL;
   const k = localStorage.getItem('bjd_sb_key') || DEFAULT_SB_KEY;
   if(u && k && u.startsWith('http')){
-    supabase = window.supabase.createClient(u, k);
-    supabase.auth.getSession().then(({ data }) => {
+    sbClient = window.supabase.createClient(u, k);
+    sbClient.auth.getSession().then(({ data }) => {
       if(data.session && data.session.user){
         currentUser = data.session.user;
         $('#authRoot').innerHTML = '';
@@ -388,14 +388,14 @@ function initSupabase(){
 }
 
 async function fetchSettings(){
-  if(!supabase || !currentUser) return null;
-  const { data, error } = await supabase.from('settings').select('*').eq('user_id', currentUser.id).maybeSingle();
+  if(!sbClient || !currentUser) return null;
+  const { data, error } = await sbClient.from('settings').select('*').eq('user_id', currentUser.id).maybeSingle();
   if(error) return null;
   return data;
 }
 async function saveSizes(){
-  if(!supabase || !currentUser) return;
-  await supabase.from('settings').upsert({
+  if(!sbClient || !currentUser) return;
+  await sbClient.from('settings').upsert({
     user_id: currentUser.id,
     sizes,
     updated_at: new Date().toISOString()
@@ -403,8 +403,8 @@ async function saveSizes(){
 }
 
 async function loadAll(){
-  if(!supabase || !currentUser){ records = []; return; }
-  const { data, error } = await supabase
+  if(!sbClient || !currentUser){ records = []; return; }
+  const { data, error } = await sbClient
     .from('items')
     .select('*')
     .order('created_at', { ascending: false });
@@ -694,7 +694,7 @@ function openEditor(rec, catId, sizeName){
   renderThumbs(box, spec);
 
   $('#btnSave', box).onclick = async () => {
-    if(!supabase || !currentUser){ alert('请先登录'); return; }
+    if(!sbClient || !currentUser){ alert('请先登录'); return; }
     const newF = {};
     spec.fields.forEach(fld => {
       const el = $('#f_' + fld.k, box);
@@ -712,7 +712,7 @@ function openEditor(rec, catId, sizeName){
       if(f.blob){
         const safeName = (f.name || 'file').replace(/[^\w.\-\u4e00-\u9fa5]/g, '_');
         const path = `${currentUser.id}/${f.id}-${safeName}`;
-        const { error } = await supabase.storage.from('bjd-files').upload(path, f.blob, { upsert: true });
+        const { error } = await sbClient.storage.from('bjd-files').upload(path, f.blob, { upsert: true });
         if(error){ alert('上传失败：' + error.message); return; }
         uploadedFiles.push({ id:f.id, name:f.name, mime:f.mime, role:f.role, path });
       }
@@ -720,14 +720,14 @@ function openEditor(rec, catId, sizeName){
 
     const coverId = tmpCover || (uploadedFiles[0] ? uploadedFiles[0].id : null);
     if(editingRec){
-      const { error } = await supabase.from('items').update({
+      const { error } = await sbClient.from('items').update({
         size: editingSize, cat: editingCat, fields: newF,
         files: uploadedFiles, cover_file_id: coverId,
         updated_at: new Date().toISOString()
       }).eq('id', editingRec.id);
       if(error){ alert('保存失败：' + error.message); return; }
     } else {
-      const { error } = await supabase.from('items').insert({
+      const { error } = await sbClient.from('items').insert({
         size: editingSize, cat: editingCat, fields: newF,
         files: uploadedFiles, cover_file_id: coverId
       });
@@ -742,7 +742,7 @@ function openEditor(rec, catId, sizeName){
   if(rec){
     $('#btnDel', box).onclick = async () => {
       if(!confirm('确定删除这张卡片吗？无法恢复。')) return;
-      const { error } = await supabase.from('items').delete().eq('id', rec.id);
+      const { error } = await sbClient.from('items').delete().eq('id', rec.id);
       if(error){ alert('删除失败：' + error.message); return; }
       await loadAll();
       closeModal();
@@ -885,7 +885,7 @@ function openDetail(rec){
   btnDel.className = 'danger'; btnDel.textContent = '删除';
   btnDel.onclick = async () => {
     if(!confirm('确定删除这张卡片吗？无法恢复。')) return;
-    await supabase.from('items').delete().eq('id', rec.id);
+    await sbClient.from('items').delete().eq('id', rec.id);
     await loadAll(); closeModal(); render();
   };
   actions.appendChild(btnDel);
@@ -903,12 +903,12 @@ async function completeMakeup(rec){
   const files = (rec.files || []).map(x => ({ id:x.id, name:x.name, mime:x.mime, role:'finish', path:x.path }));
   const coverId = rec.coverFileId || (files[0] ? files[0].id : null);
 
-  const { error } = await supabase.from('items').insert({
+  const { error } = await sbClient.from('items').insert({
     size: rec.size, cat: 'head.painted', fields: nf,
     files, cover_file_id: coverId
   });
   if(error){ alert('转换失败：' + error.message); return; }
-  await supabase.from('items').delete().eq('id', rec.id);
+  await sbClient.from('items').delete().eq('id', rec.id);
   await loadAll(); closeModal(); render();
 }
 
@@ -958,12 +958,12 @@ async function importBackup(file){
           const blob = new Blob([arr], { type: f.mime || 'application/octet-stream' });
           const safeName = (f.name || 'file').replace(/[^\w.\-\u4e00-\u9fa5]/g, '_');
           path = `${currentUser.id}/${f.id || uid()}-${safeName}`;
-          await supabase.storage.from('bjd-files').upload(path, blob, { upsert: true });
+          await sbClient.storage.from('bjd-files').upload(path, blob, { upsert: true });
         } catch(e){ console.warn('文件上传跳过', e); }
       }
       if(path) files.push({ id: f.id || uid(), name: f.name || '', mime: f.mime || '', role: f.role || 'photo', path });
     }
-    await supabase.from('items').insert({
+    await sbClient.from('items').insert({
       size: r.size, cat: r.cat, fields: r.f || {},
       files, cover_file_id: r.coverFileId || (files[0] ? files[0].id : null)
     });
@@ -975,21 +975,18 @@ async function importBackup(file){
 
 initSupabase();
 
-document.addEventListener('click', async e => {
-  const logout = e.target.closest('#btnLogout');
-  if(logout && supabase){
-    await supabase.auth.signOut();
+$('#btnExport').onclick = exportBackup;
+$('#btnImport').onclick = () => $('#fileImport').click();
+$('#fileImport').onchange = async e => {
+  const f = e.target.files[0];
+  if(f){ await importBackup(f); e.target.value = ''; }
+};
+$('#btnLogout').onclick = async () => {
+  if(sbClient){
+    await sbClient.auth.signOut();
     location.reload();
   }
-});
-window.addEventListener('DOMContentLoaded', () => {
-  $('#btnExport').onclick = exportBackup;
-  $('#btnImport').onclick = () => $('#fileImport').click();
-  $('#fileImport').onchange = async e => {
-    const f = e.target.files[0];
-    if(f){ await importBackup(f); e.target.value = ''; }
-  };
-});
+};
 </script>
 </body>
 </html>
