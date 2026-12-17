@@ -54,7 +54,6 @@ main{padding:22px 20px 60px;max-width:1500px;margin:0 auto}
 .add-card{display:flex;align-items:center;justify-content:center;background:#fffdfb;border:1.5px dashed #e0d5c9;color:#c3b5a7;font-size:32px;min-height:210px;font-weight:300}
 .add-card:hover{background:#fdf8f4;color:#c98b7a;border-color:#c98b7a}
 
-/* 统计面板 */
 .dashboard{background:#fff;border-radius:16px;padding:18px 20px;margin-bottom:26px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
 .dashboard h3{margin:0 0 14px;font-size:15px;display:flex;align-items:center;gap:8px}
 .stat-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
@@ -188,7 +187,7 @@ const DEFAULT_SB_KEY = 'sb_publishable_PTi919Ft6xDdLMiwhISvCQ_20H4rCp6';
 let sbClient = null;
 let currentUser = null;
 let sizes = ['75叔', '三分女', '四分', '六分'];
-let deletedSizes = []; // [{ name, deletedAt }]
+let deletedSizes = [];
 let records = [];
 let state = { tab: '汇总', sub: null, sub2: null };
 let activeCharts = [];
@@ -257,9 +256,10 @@ const CATS = {
       { k:'cert', l:'箱证nfc是否齐全' }, { k:'buyPrice', l:'购入价' },
     ],
     price: true,
+    inProduction: true,
     fileGroups: [ { k:'photo', l:'照片' } ],
     title: r => r.f.mold || r.f.company || '未命名',
-    sub:   r => r.f.company || '',
+    sub:   r => [r.f.company, r.f.inProduction === 'yes' ? '工期中' : ''].filter(Boolean).join(' · '),
   },
   'body': {
     label: '体子',
@@ -307,9 +307,31 @@ const CATS = {
   },
   'eyes': {
     label: '眼珠',
-    fields: [ { k:'size', l:'眼珠尺寸' }, { k:'seller', l:'店家' }, { k:'buyPrice', l:'购入价' } ],
+    fields: [
+      { k:'size', l:'眼珠尺寸' },
+      { k:'material', l:'眼珠材质' },
+      { k:'seller', l:'店家' },
+      { k:'buyPrice', l:'购入价' },
+    ],
     price: true, fileGroups: [ { k:'photo', l:'照片' } ],
-    title: r => r.f.size || '眼珠', sub: r => r.f.seller || '',
+    title: r => r.f.size || '眼珠',
+    sub:   r => [r.f.material, r.f.seller].filter(Boolean).join(' · '),
+  },
+  'makeupSlot': {
+    label: '妆额',
+    fields: [
+      { k:'artist', l:'妆师名称' },
+      { k:'slotCount', l:'妆额可以送几个头' },
+      { k:'slotType', l:'妆额类型', t:'select', opts:['','普通妆','钞妆','直送'] },
+      { k:'makeupType', l:'妆面类型（脑洞妆/日常妆/真人风等）' },
+      { k:'makeupFee', l:'妆费' },
+      { k:'sendDate', l:'什么时间去送妆', t:'date' },
+      { k:'note', l:'注意事项', t:'textarea' },
+    ],
+    price: false,
+    fileGroups: [ { k:'photo', l:'妆师主页 / 妆额截图' } ],
+    title: r => r.f.artist ? `${r.f.artist} · ${r.f.slotType || '妆额'}` : '妆额',
+    sub:   r => [r.f.slotCount ? `可送${r.f.slotCount}头` : '', r.f.makeupType, r.f.sendDate].filter(Boolean).join(' · '),
   },
   'accessory': {
     label: '配件',
@@ -345,6 +367,7 @@ const SIZE_TABS = [
 ];
 const U_TABS = [
   { id:'eyes', label:'眼珠', cats:[ {id:'eyes',label:'眼珠'} ] },
+  { id:'makeupSlot', label:'妆额', cats:[ {id:'makeupSlot',label:'妆额'} ] },
   { id:'accessory', label:'配件', cats:[ {id:'accessory',label:'配件'} ] },
   { id:'stand', label:'支架', cats:[ {id:'stand',label:'支架'} ] },
   { id:'scenery', label:'布景道具', cats:[ {id:'scenery',label:'布景道具'} ] },
@@ -486,7 +509,6 @@ async function loadAll(){
   for(const row of (data || [])){
     const f = row.fields || {};
     if(f._deletedAt && now - new Date(f._deletedAt).getTime() > SEVEN_DAYS){
-      // 超过 7 天自动清理
       sbClient.from('items').delete().eq('id', row.id);
       continue;
     }
@@ -502,7 +524,6 @@ async function loadAll(){
   }
   records = kept;
 
-  // 清理过期回收站尺寸
   const validSizes = [];
   let sizeChanged = false;
   deletedSizes.forEach(ds => {
@@ -583,7 +604,6 @@ async function deleteSize(name){
   }
   await saveSettings();
 
-  // 软删除该尺寸下的娃物
   const nowIso = new Date().toISOString();
   const targets = activeRecords().filter(r => r.size === name);
   for(const r of targets){
@@ -678,6 +698,13 @@ function getItemBuyInfo(r){
     const d = f.buyDate || (r.createdAt ? new Date(r.createdAt).toISOString().slice(0, 10) : '');
     return { amount: p, date: d, label: (f.name || f.mold || '妆期中') + '（素头+妆费）' };
   }
+  if(r.cat === 'makeupSlot'){
+    return {
+      amount: parsePrice(f.makeupFee),
+      date: f.sendDate || '',
+      label: (f.artist || '妆额')
+    };
+  }
   return {
     amount: parsePrice(f.buyPrice),
     date: f.buyDate || f.boughtAt || (r.createdAt ? new Date(r.createdAt).toISOString().slice(0, 10) : ''),
@@ -698,11 +725,10 @@ function getItemSellInfo(r){
 function renderOverview(host){
   const recs = activeRecords().filter(r => r.size === '通用' || sizes.includes(r.size));
 
-  // 统计卡片
   let totalBuy = 0, totalSell = 0, currentCount = 0, soldCount = 0;
   const sizeStats = {};
   const catStats = {};
-  const monthStats = {}; // { 'YYYY-MM': { buy: 0, sell: 0 } }
+  const monthStats = {};
 
   recs.forEach(r => {
     const buyInfo = getItemBuyInfo(r);
@@ -713,21 +739,18 @@ function renderOverview(host){
     const isSold = r.f && r.f.isCurrent === 'no';
     if(isSold) soldCount++; else currentCount++;
 
-    // 尺寸
     const sz = r.size || '未分类';
     if(!sizeStats[sz]) sizeStats[sz] = { buy: 0, sell: 0, count: 0 };
     sizeStats[sz].buy += buyInfo.amount;
     sizeStats[sz].sell += sellInfo.amount;
     sizeStats[sz].count++;
 
-    // 种类
     const cl = CATS[r.cat]?.label || r.cat || '其他';
     if(!catStats[cl]) catStats[cl] = { buy: 0, sell: 0, count: 0 };
     catStats[cl].buy += buyInfo.amount;
     catStats[cl].sell += sellInfo.amount;
     catStats[cl].count++;
 
-    // 月份
     if(buyInfo.amount > 0 || buyInfo.date){
       const bm = buyInfo.date ? String(buyInfo.date).slice(0, 7) : '未填日期';
       if(!monthStats[bm]) monthStats[bm] = { buy: 0, sell: 0 };
@@ -747,7 +770,7 @@ function renderOverview(host){
   dash.innerHTML = `
     <h3>📊 财务与数量汇总</h3>
     <div class="stat-cards">
-      <div class="stat-card"><div class="label">总购入支出</div><div class="val bad">${fmtMoney(totalBuy)}</div></div>
+      <div class="stat-card"><div class="label">总购入支出（含妆费）</div><div class="val bad">${fmtMoney(totalBuy)}</div></div>
       <div class="stat-card"><div class="label">总售出回血</div><div class="val good">${fmtMoney(totalSell)}</div></div>
       <div class="stat-card"><div class="label">净支出（购入-售出）</div><div class="val">${fmtMoney(net)}</div></div>
       <div class="stat-card"><div class="label">当前在手上</div><div class="val">${currentCount} 件</div></div>
@@ -780,7 +803,6 @@ function renderOverview(host){
   `;
   host.appendChild(dash);
 
-  // 绘制图表
   setTimeout(() => {
     if(!window.Chart) return;
     const sizeKeys = Object.keys(sizeStats);
@@ -818,7 +840,6 @@ function renderOverview(host){
     ]);
   }, 0);
 
-  // 原有卡片汇总
   let any = false;
   [...sizes, '通用'].forEach(sz => {
     const tabs = sz === '通用' ? U_TABS : SIZE_TABS;
@@ -1361,7 +1382,6 @@ async function addSize(){
   if(!n) return;
   if(n === '通用' || n === '汇总' || sizes.includes(n)){ alert('名称已存在或不可用'); return; }
 
-  // 如果曾在回收站里，恢复它
   const idx = deletedSizes.findIndex(d => d.name === n);
   if(idx >= 0) deletedSizes.splice(idx, 1);
 
