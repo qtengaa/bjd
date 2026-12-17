@@ -5,26 +5,36 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BJD 娃物记录</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f6f2ee;color:#3b332e;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
-button{font-family:inherit;font-size:13px;cursor:pointer;border:1px solid #e3dad0;background:#fff;color:#3b332e;border-radius:9px;padding:6px 12px}
-button:hover{background:#faf6f1}
+button{font-family:inherit;font-size:13px;cursor:pointer;border:1px solid #e3dad0;background:#fff;color:#3b332e;border-radius:9px;padding:6px 12px;transition:.15s}
+button:hover{background:#faf6f1;border-color:#d6c8ba}
 button.primary{background:#c98b7a;border-color:#c98b7a;color:#fff}
+button.primary:hover{background:#bd7c6a}
 button.danger{color:#b4534b;border-color:#e6c9c6}
-.header{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid #ece5dd}
+button.danger:hover{background:#fdf3f2}
+
+.header{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid #ece5dd;box-shadow:0 1px 6px rgba(0,0,0,.03)}
 .topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;gap:10px;flex-wrap:wrap}
-.topbar h1{font-size:15px;margin:0}
+.topbar h1{font-size:15px;margin:0;font-weight:700}
 .top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.size-tabs{display:flex;gap:6px;padding:0 20px 10px;overflow-x:auto}
-.size-tabs .tab{white-space:nowrap;padding:7px 16px;border-radius:999px;border:1px solid transparent;background:#f4efe9;color:#7b6f66;font-size:13px}
+.size-tabs{display:flex;gap:6px;padding:0 20px 10px;overflow-x:auto;align-items:center}
+.size-tab-wrap{display:inline-flex;align-items:center;position:relative}
+.size-tabs .tab{white-space:nowrap;padding:7px 16px;border-radius:999px;border:1px solid transparent;background:#f4efe9;color:#7b6f66;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.size-tabs .tab:hover{background:#ede6de}
 .size-tabs .tab.active{background:#c98b7a;color:#fff}
-.size-tabs .tab.add{width:36px;padding:7px 0;text-align:center;color:#a89b90}
+.size-tabs .tab .del-x{width:17px;height:17px;border-radius:50%;border:none;background:rgba(0,0,0,.08);color:inherit;font-size:11px;line-height:1;padding:0;display:inline-flex;align-items:center;justify-content:center;margin-left:2px}
+.size-tabs .tab .del-x:hover{background:rgba(180,83,75,.25);color:#b4534b}
+.size-tabs .tab.active .del-x{background:rgba(255,255,255,.25);color:#fff}
+.size-tabs .tab.add{width:36px;padding:7px 0;text-align:center;color:#a89b90;justify-content:center}
 .sub-tabs{padding:0 20px 8px}
 .tab-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
 .tab-row.sub{padding-top:6px;border-top:1px dashed #eee5db;margin-top:6px}
 .tab-row .st{padding:5px 13px;border-radius:8px;border:1px solid #ece4db;background:#fff;color:#7b6f66;font-size:12.5px;white-space:nowrap}
 .tab-row .st.active{background:#3b332e;color:#fff;border-color:#3b332e}
+
 main{padding:22px 20px 60px;max-width:1500px;margin:0 auto}
 .cat-head{display:flex;align-items:baseline;gap:10px;margin:6px 0 16px}
 .cat-head h2{font-size:18px;margin:0}
@@ -33,36 +43,63 @@ main{padding:22px 20px 60px;max-width:1500px;margin:0 auto}
 .section-title{font-size:12px;color:#a89b90;margin:18px 0 10px;font-weight:600;letter-spacing:.08em}
 .empty{color:#b3a79c;font-size:13px;padding:40px 0;text-align:center}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:18px}
-.card{background:#fff;border-radius:14px;overflow:hidden;cursor:pointer;position:relative;box-shadow:0 1px 4px rgba(0,0,0,.06);transition:transform .18s,box-shadow .18s}
+.card{background:#fff;border-radius:14px;overflow:hidden;cursor:pointer;position:relative;box-shadow:0 1px 4px rgba(0,0,0,.06);transition:transform .18s cubic-bezier(.2,.8,.3,1),box-shadow .18s}
 .card:hover{transform:scale(1.06);box-shadow:0 12px 30px rgba(0,0,0,.17);z-index:3}
 .thumb-box{aspect-ratio:1/1;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;border-bottom:1px solid #f0eae3}
 .thumb-box img,.thumb-box video{width:100%;height:100%;object-fit:cover;display:block}
-.card.sold .thumb-box img,.card.sold .thumb-box video{filter:grayscale(1)}
+.card.sold .thumb-box img,.card.sold .thumb-box video{filter:grayscale(1) contrast(.95)}
 .card-info{padding:9px 11px 11px}
 .card-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card-sub{font-size:11px;color:#a89b90;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:14px}
 .add-card{display:flex;align-items:center;justify-content:center;background:#fffdfb;border:1.5px dashed #e0d5c9;color:#c3b5a7;font-size:32px;min-height:210px;font-weight:300}
+.add-card:hover{background:#fdf8f4;color:#c98b7a;border-color:#c98b7a}
+
+/* 统计面板 */
+.dashboard{background:#fff;border-radius:16px;padding:18px 20px;margin-bottom:26px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.dashboard h3{margin:0 0 14px;font-size:15px;display:flex;align-items:center;gap:8px}
+.stat-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.stat-card{background:#faf7f4;border-radius:12px;padding:14px 16px}
+.stat-card .label{font-size:11.5px;color:#a89b90;margin-bottom:6px}
+.stat-card .val{font-size:19px;font-weight:700;color:#3b332e}
+.stat-card .val.good{color:#4c8c6b}
+.stat-card .val.bad{color:#c98b7a}
+.charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:14px}
+.chart-box{background:#fcfaf8;border-radius:12px;padding:12px;border:1px solid #f0eae3}
+.chart-box h4{margin:0 0 10px;font-size:12.5px;color:#7b6f66}
+.chart-box canvas{max-height:240px;width:100%!important}
+.stat-tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:18px}
+.stat-table-wrap{background:#fcfaf8;border-radius:12px;padding:12px;border:1px solid #f0eae3;overflow:auto}
+.stat-table-wrap h4{margin:0 0 10px;font-size:12.5px;color:#7b6f66}
+.stat-table{width:100%;border-collapse:collapse;font-size:12px}
+.stat-table th,.stat-table td{padding:6px 8px;border-bottom:1px solid #eee7df;text-align:left;white-space:nowrap}
+.stat-table th{color:#a89b90;font-weight:600}
+.stat-table td.num{text-align:right;font-variant-numeric:tabular-nums}
+
 .calendar{background:#fff;border-radius:14px;padding:16px 18px;margin-bottom:22px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
 .calendar h3{margin:0 0 12px;font-size:14px}
 .cal-month-name{font-size:12px;color:#c98b7a;font-weight:700;margin-bottom:6px}
 .cal-item{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:9px;background:#faf7f4;margin-bottom:5px;cursor:pointer;font-size:12.5px}
+.cal-item:hover{background:#f3ece5}
 .cal-item.overdue{background:#fdf1f0}
 .cal-item.today{background:#fff6e8}
-.cal-date{width:44px;color:#a89b90}
+.cal-date{width:44px;color:#a89b90;font-variant-numeric:tabular-nums}
 .cal-body{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cal-badge{font-size:11.5px;color:#a89b90}
+.cal-badge{font-size:11.5px;color:#a89b90;white-space:nowrap}
+
 .modal-overlay{position:fixed;inset:0;background:rgba(40,32,28,.45);display:flex;align-items:center;justify-content:center;z-index:100;padding:18px}
-.modal-box{background:#fff;border-radius:18px;width:100%;max-width:880px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+.modal-box{background:#fff;border-radius:18px;width:100%;max-width:880px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.3)}
 .modal-box.detail{max-width:1020px}
-.modal-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid #eee7e0;font-weight:700;font-size:14px}
-.modal-head .close{border:none;background:none;font-size:22px;color:#b3a79c}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid #eee7e0;font-weight:700;font-size:14px;flex-shrink:0}
+.modal-head .close{border:none;background:none;font-size:22px;color:#b3a79c;padding:0 4px;line-height:1}
 .modal-body{padding:18px;overflow:auto}
-.modal-foot{display:flex;justify-content:space-between;gap:10px;padding:14px 18px;border-top:1px solid #eee7e0}
+.modal-foot{display:flex;justify-content:space-between;gap:10px;padding:14px 18px;border-top:1px solid #eee7e0;flex-shrink:0}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:720px){.form-grid{grid-template-columns:1fr}}
 .field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#8b7e74}
-.field input,.field select,.field textarea{border:1px solid #e5dcd3;border-radius:9px;padding:8px 10px;font-size:13px;color:#3b332e;background:#fcfaf8;width:100%}
-.field textarea{min-height:64px}
+.field input,.field select,.field textarea{border:1px solid #e5dcd3;border-radius:9px;padding:8px 10px;font-size:13px;font-family:inherit;color:#3b332e;background:#fcfaf8;outline:none;width:100%}
+.field textarea{min-height:64px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#c98b7a;background:#fff}
+
 .files-wrap{margin-top:18px;border-top:1px dashed #eee5db;padding-top:16px}
 .file-group{margin-bottom:14px}
 .fg-head{font-size:12px;color:#a89b90;font-weight:600;margin-bottom:8px}
@@ -70,31 +107,42 @@ main{padding:22px 20px 60px;max-width:1500px;margin:0 auto}
 .thumb{width:78px;height:78px;border-radius:10px;overflow:hidden;position:relative;background:#f4efe9;border:2px solid transparent}
 .thumb.is-cover{border-color:#c98b7a}
 .thumb img,.thumb video{width:100%;height:100%;object-fit:cover;display:block}
-.t-btn{position:absolute;top:2px;width:19px;height:19px;border-radius:50%;border:none;font-size:11px;padding:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.92);color:#8b7e74}
+.t-btn{position:absolute;top:2px;width:19px;height:19px;border-radius:50%;border:none;font-size:11px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.92);color:#8b7e74;cursor:pointer}
 .t-btn.star{left:2px}
 .t-btn.del{right:2px}
+.t-btn:hover{background:#fff;color:#c98b7a}
 .btn-mini{display:inline-block;padding:5px 11px;border:1px dashed #dccfc2;border-radius:8px;font-size:12px;color:#a89b90;cursor:pointer}
+.btn-mini:hover{border-color:#c98b7a;color:#c98b7a}
+
 .detail-body{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;padding:18px;overflow:auto}
 @media(max-width:820px){.detail-body{grid-template-columns:1fr}}
 .stage{background:#f4efe9;border-radius:12px;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.stage img,.stage video{max-width:100%;max-height:100%;object-fit:contain}
+.stage img,.stage video{max-width:100%;max-height:100%;object-fit:contain;display:block}
 .stage.sold img,.stage.sold video{filter:grayscale(1)}
 .stage-empty{color:#c3b5a7;font-size:13px}
-.filmstrip{display:flex;gap:7px;margin-top:9px;overflow-x:auto}
+.filmstrip{display:flex;gap:7px;margin-top:9px;overflow-x:auto;padding-bottom:4px}
 .filmstrip .fs{width:52px;height:52px;border-radius:8px;overflow:hidden;flex:0 0 auto;cursor:pointer;border:2px solid transparent;background:#f4efe9}
 .filmstrip .fs.active{border-color:#c98b7a}
-.filmstrip .fs img,.filmstrip .fs video{width:100%;height:100%;object-fit:cover}
+.filmstrip .fs img,.filmstrip .fs video{width:100%;height:100%;object-fit:cover;display:block}
+.detail-right h2{margin:0 0 14px;font-size:19px}
+.kv-list{display:flex;flex-direction:column;gap:0}
 .kv{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #f4efe9;font-size:13px}
-.kv span{color:#a89b90;width:118px;flex-shrink:0}
+.kv span{color:#a89b90;width:118px;flex-shrink:0;font-size:12.5px}
 .kv b{font-weight:500;word-break:break-all;flex:1}
 .actions{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
+
 .auth-screen{position:fixed;inset:0;background:#f6f2ee;display:flex;align-items:center;justify-content:center;z-index:200;padding:20px}
 .auth-card{background:#fff;border-radius:18px;padding:28px;width:100%;max-width:400px;box-shadow:0 10px 40px rgba(0,0,0,.08)}
 .auth-card h2{margin:0 0 6px;font-size:18px}
 .auth-card p{margin:0 0 18px;font-size:12px;color:#a89b90}
-.auth-card input{width:100%;padding:10px 12px;border:1px solid #e5dcd3;border-radius:9px;margin-bottom:10px;font-size:13px}
+.auth-card input{width:100%;padding:10px 12px;border:1px solid #e5dcd3;border-radius:9px;margin-bottom:10px;font-size:13px;outline:none}
 .auth-card .row{display:flex;gap:8px;margin-top:6px}
 .auth-card .row button{flex:1;padding:10px}
+
+.trash-list{display:flex;flex-direction:column;gap:10px}
+.trash-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:10px;background:#faf7f4;border:1px solid #eee7df}
+.trash-item .meta{font-size:13px}
+.trash-item .sub{font-size:11.5px;color:#a89b90;margin-top:3px}
 </style>
 </head>
 <body>
@@ -106,6 +154,7 @@ main{padding:22px 20px 60px;max-width:1500px;margin:0 auto}
     <h1>🧸 BJD 娃物记录</h1>
     <div class="top-actions">
       <span id="userLabel" style="font-size:12px;color:#a89b90"></span>
+      <button id="btnTrash">回收站</button>
       <button id="btnExport">导出备份</button>
       <button id="btnImport">导入备份</button>
       <button id="btnLogout">退出</button>
@@ -125,6 +174,13 @@ const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const todayStr = () => new Date().toISOString().slice(0, 10);
+const parsePrice = v => {
+  if(v === null || v === undefined || v === '') return 0;
+  const n = parseFloat(String(v).replace(/[^\d.-]/g, ''));
+  return isNaN(n) ? 0 : n;
+};
+const fmtMoney = n => '¥' + (Math.round(n * 100) / 100).toLocaleString('zh-CN');
+const SEVEN_DAYS = 7 * 86400000;
 
 const DEFAULT_SB_URL = 'https://sjuuwvhdlqtmzmgvxwva.supabase.co';
 const DEFAULT_SB_KEY = 'sb_publishable_PTi919Ft6xDdLMiwhISvCQ_20H4rCp6';
@@ -132,8 +188,10 @@ const DEFAULT_SB_KEY = 'sb_publishable_PTi919Ft6xDdLMiwhISvCQ_20H4rCp6';
 let sbClient = null;
 let currentUser = null;
 let sizes = ['75叔', '三分女', '四分', '六分'];
+let deletedSizes = []; // [{ name, deletedAt }]
 let records = [];
 let state = { tab: '汇总', sub: null, sub2: null };
+let activeCharts = [];
 
 const urlCache = new Map();
 function getURL(file){
@@ -160,6 +218,7 @@ function getCoverFile(rec){
 }
 const isVideo = f => (f.mime || '').startsWith('video');
 
+/* ============ 分类配置 ============ */
 const CATS = {
   'head.painted': {
     label: '带妆头',
@@ -182,7 +241,8 @@ const CATS = {
       { k:'period', l:'妆期' }, { k:'dueDate', l:'预计到妆日期（日历提醒）', t:'date' },
       { k:'skin', l:'肤色' }, { k:'headCirc', l:'头围' }, { k:'eyeSize', l:'适配眼珠尺寸' },
       { k:'makeupType', l:'妆面类型' }, { k:'cert', l:'箱证nfc是否齐全' },
-      { k:'basePrice', l:'素头购入价' }, { k:'slotType', l:'妆额类型' }, { k:'makeupFee', l:'妆费' },
+      { k:'basePrice', l:'素头购入价' }, { k:'buyDate', l:'素头购入时间', t:'date' },
+      { k:'slotType', l:'妆额类型' }, { k:'makeupFee', l:'妆费' },
     ],
     price: false,
     fileGroups: [ { k:'base', l:'素头照片' }, { k:'ref', l:'妆面参考照片' }, { k:'artistPage', l:'妆师主页照片' } ],
@@ -222,7 +282,7 @@ const CATS = {
     fields: [
       { k:'brand', l:'商家名称' }, { k:'headCirc', l:'头围' },
       { k:'material', l:'材质', t:'select', opts:['','高温丝','软丝','牛奶丝','马海毛','羊驼毛','蚕丝毛','其他'] },
-      { k:'boughtAt', l:'购买时间', t:'date' }, { k:'buyPrice', l:'购入价' },
+      { k:'buyPrice', l:'购入价' },
     ],
     price: true, inProduction: true,
     fileGroups: [ { k:'photo', l:'照片' } ],
@@ -291,16 +351,7 @@ const U_TABS = [
   { id:'photoProp', label:'摄影道具', cats:[ {id:'photoProp',label:'摄影道具'} ] },
 ];
 
-async function startApp(){
-  const meta = await fetchSettings();
-  if(meta && Array.isArray(meta.sizes) && meta.sizes.length) sizes = meta.sizes;
-  await loadAll();
-  $('#appHeader').style.display = '';
-  $('#content').style.display = '';
-  $('#userLabel').textContent = currentUser.email || '';
-  render();
-}
-
+/* ============ 登录与启动 ============ */
 function renderAuthScreen(showConfig = false){
   const savedUrl = localStorage.getItem('bjd_sb_url') || DEFAULT_SB_URL;
   const savedKey = localStorage.getItem('bjd_sb_key') || DEFAULT_SB_KEY;
@@ -340,7 +391,6 @@ function renderAuthScreen(showConfig = false){
     localStorage.setItem('bjd_sb_url', u);
     localStorage.setItem('bjd_sb_key', k);
     initSupabase();
-    renderAuthScreen(false);
   };
 
   const btnLogin = $('#btnLogin');
@@ -350,8 +400,9 @@ function renderAuthScreen(showConfig = false){
     const email = $('#authEmail').value.trim();
     const password = $('#authPass').value;
     if(!email || !password){ alert('请填写邮箱和密码'); return; }
-    const { error } = await sbClient.auth.signInWithPassword({ email, password });
+    const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
     if(error){ alert('登录失败：' + error.message); return; }
+    if(data && data.user) enterApp(data.user);
   };
   if(btnSignup) btnSignup.onclick = async () => {
     if(!sbClient){ alert('请先配置数据库'); return; }
@@ -360,46 +411,66 @@ function renderAuthScreen(showConfig = false){
     if(!email || !password || password.length < 6){ alert('请填写邮箱和至少6位密码'); return; }
     const { data, error } = await sbClient.auth.signUp({ email, password });
     if(error){ alert('注册失败：' + error.message); return; }
-    if(data.user && !data.session){
-      alert('注册成功！请去邮箱点击确认链接，然后回来登录。');
+    if(data.session && data.user){
+      enterApp(data.user);
     } else {
-      alert('注册并登录成功！');
+      alert('注册成功！请去邮箱点击确认链接，然后回来登录。');
     }
   };
+}
+
+async function enterApp(user){
+  if(!user) return;
+  currentUser = user;
+  $('#authRoot').innerHTML = '';
+  $('#appHeader').style.display = '';
+  $('#content').style.display = '';
+  $('#userLabel').textContent = currentUser.email || '';
+  await fetchSettings();
+  await loadAll();
+  render();
 }
 
 function initSupabase(){
   const u = localStorage.getItem('bjd_sb_url') || DEFAULT_SB_URL;
   const k = localStorage.getItem('bjd_sb_key') || DEFAULT_SB_KEY;
-  if(u && k && u.startsWith('http')){
-    sbClient = window.supabase.createClient(u, k);
-    sbClient.auth.getSession().then(({ data }) => {
-      if(data.session && data.session.user){
-        currentUser = data.session.user;
-        $('#authRoot').innerHTML = '';
-        startApp();
-      } else {
-        renderAuthScreen(false);
+  if(!u || !k || !u.startsWith('http')){ renderAuthScreen(true); return; }
+  if(sbClient) return;
+  sbClient = window.supabase.createClient(u, k);
+  sbClient.auth.onAuthStateChange((_event, session) => {
+    if(session && session.user){
+      if(!currentUser || currentUser.id !== session.user.id){
+        enterApp(session.user);
       }
-    });
-  } else {
-    renderAuthScreen(true);
-  }
+    } else {
+      currentUser = null;
+      records = [];
+      sizes = ['75叔', '三分女', '四分', '六分'];
+      deletedSizes = [];
+      $('#appHeader').style.display = 'none';
+      $('#content').style.display = 'none';
+      renderAuthScreen(false);
+    }
+  });
 }
 
 async function fetchSettings(){
-  if(!sbClient || !currentUser) return null;
-  const { data, error } = await sbClient.from('settings').select('*').eq('user_id', currentUser.id).maybeSingle();
-  if(error) return null;
-  return data;
-}
-async function saveSizes(){
   if(!sbClient || !currentUser) return;
-  await sbClient.from('settings').upsert({
+  const { data, error } = await sbClient.from('settings').select('*').eq('user_id', currentUser.id).maybeSingle();
+  if(!error && data){
+    if(Array.isArray(data.sizes) && data.sizes.length) sizes = data.sizes;
+    if(Array.isArray(data.deleted_sizes)) deletedSizes = data.deleted_sizes;
+  }
+}
+async function saveSettings(){
+  if(!sbClient || !currentUser) return;
+  const { error } = await sbClient.from('settings').upsert({
     user_id: currentUser.id,
     sizes,
+    deleted_sizes: deletedSizes,
     updated_at: new Date().toISOString()
   });
+  if(error) console.warn('settings save error', error);
 }
 
 async function loadAll(){
@@ -409,37 +480,121 @@ async function loadAll(){
     .select('*')
     .order('created_at', { ascending: false });
   if(error){ alert('读取数据失败：' + error.message); return; }
-  records = (data || []).map(row => ({
-    id: row.id,
-    size: row.size,
-    cat: row.cat,
-    f: row.fields || {},
-    files: row.files || [],
-    coverFileId: row.cover_file_id,
-    createdAt: new Date(row.created_at).getTime() || Date.now(),
-  }));
+
+  const now = Date.now();
+  const kept = [];
+  for(const row of (data || [])){
+    const f = row.fields || {};
+    if(f._deletedAt && now - new Date(f._deletedAt).getTime() > SEVEN_DAYS){
+      // 超过 7 天自动清理
+      sbClient.from('items').delete().eq('id', row.id);
+      continue;
+    }
+    kept.push({
+      id: row.id,
+      size: row.size,
+      cat: row.cat,
+      f,
+      files: row.files || [],
+      coverFileId: row.cover_file_id,
+      createdAt: new Date(row.created_at).getTime() || Date.now(),
+    });
+  }
+  records = kept;
+
+  // 清理过期回收站尺寸
+  const validSizes = [];
+  let sizeChanged = false;
+  deletedSizes.forEach(ds => {
+    if(now - new Date(ds.deletedAt).getTime() <= SEVEN_DAYS) validSizes.push(ds);
+    else sizeChanged = true;
+  });
+  if(sizeChanged){
+    deletedSizes = validSizes;
+    await saveSettings();
+  }
 }
 
+const activeRecords = () => records.filter(r => !r.f._deletedAt);
+const trashRecords = () => records.filter(r => !!r.f._deletedAt);
+
+/* ============ 渲染 ============ */
 function render(){
+  activeCharts.forEach(c => { try{ c.destroy(); }catch(e){} });
+  activeCharts = [];
   renderSizeTabs();
   renderSubTabs();
   renderContent();
+  updateTrashBtn();
 }
+
+function updateTrashBtn(){
+  const count = trashRecords().length + deletedSizes.length;
+  $('#btnTrash').textContent = count ? `回收站 (${count})` : '回收站';
+}
+
 function renderSizeTabs(){
   const host = $('#sizeTabs');
   host.innerHTML = '';
-  ['汇总', ...sizes, '通用'].forEach(n => {
+  const names = ['汇总', ...sizes, '通用'];
+  names.forEach(n => {
+    const wrap = document.createElement('div');
+    wrap.className = 'size-tab-wrap';
+
     const b = document.createElement('button');
     b.className = 'tab' + (state.tab === n ? ' active' : '');
-    b.textContent = n;
+    b.innerHTML = `<span>${esc(n)}</span>`;
+
+    if(!['汇总', '通用'].includes(n)){
+      const x = document.createElement('span');
+      x.className = 'del-x';
+      x.textContent = '×';
+      x.title = '删除该尺寸（移入回收站）';
+      x.onclick = async e => {
+        e.stopPropagation();
+        await deleteSize(n);
+      };
+      b.appendChild(x);
+    }
+
     b.onclick = () => { state.tab = n; state.sub = null; state.sub2 = null; render(); };
-    host.appendChild(b);
+    wrap.appendChild(b);
+    host.appendChild(wrap);
   });
+
   const add = document.createElement('button');
-  add.className = 'tab add'; add.textContent = '+';
+  add.className = 'tab add';
+  add.textContent = '+';
+  add.title = '添加新尺寸';
   add.onclick = addSize;
   host.appendChild(add);
 }
+
+async function deleteSize(name){
+  const count = activeRecords().filter(r => r.size === name).length;
+  const msg = count
+    ? `尺寸「${name}」下有 ${count} 件娃物。删除后该尺寸和其中的娃物都会移入回收站，7 天内可恢复。确定吗？`
+    : `确定把尺寸「${name}」移入回收站吗？7 天内可恢复。`;
+  if(!confirm(msg)) return;
+
+  sizes = sizes.filter(s => s !== name);
+  if(!deletedSizes.some(d => d.name === name)){
+    deletedSizes.push({ name, deletedAt: new Date().toISOString() });
+  }
+  await saveSettings();
+
+  // 软删除该尺寸下的娃物
+  const nowIso = new Date().toISOString();
+  const targets = activeRecords().filter(r => r.size === name);
+  for(const r of targets){
+    const nf = { ...r.f, _deletedAt: nowIso };
+    await sbClient.from('items').update({ fields: nf, updated_at: nowIso }).eq('id', r.id);
+  }
+  if(state.tab === name){ state.tab = '汇总'; state.sub = null; state.sub2 = null; }
+  await loadAll();
+  render();
+}
+
 function currentTabs(){
   if(state.tab === '汇总') return [];
   if(state.tab === '通用') return U_TABS;
@@ -461,6 +616,7 @@ function renderSubTabs(){
     row1.appendChild(b);
   });
   host.appendChild(row1);
+
   const cur = tabs.find(t => t.id === state.sub);
   if(cur && cur.cats.length > 1){
     if(!cur.cats.some(c => c.id === state.sub2)) state.sub2 = cur.cats[0].id;
@@ -476,6 +632,7 @@ function renderSubTabs(){
     host.appendChild(row2);
   } else if(cur) state.sub2 = cur.cats[0].id;
 }
+
 function renderContent(){
   const host = $('#content');
   host.innerHTML = '';
@@ -485,41 +642,203 @@ function renderContent(){
   const cat = cur.cats.find(c => c.id === state.sub2) || cur.cats[0];
   renderCategory(host, state.tab, cat.id);
 }
+
 function renderCategory(host, sizeName, catId){
   const spec = CATS[catId];
   if(catId === 'head.progress') renderCalendar(host, sizeName);
-  const recs = records.filter(r => r.size === sizeName && r.cat === catId)
+
+  const recs = activeRecords()
+    .filter(r => r.size === sizeName && r.cat === catId)
     .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
   const head = document.createElement('div');
   head.className = 'cat-head';
   head.innerHTML = `<h2>${esc(spec.label)}</h2><span class="count">${recs.length} 件</span>`;
   host.appendChild(head);
+
   const grid = document.createElement('div');
   grid.className = 'grid';
   recs.forEach(r => grid.appendChild(makeCard(r)));
+
   const add = document.createElement('div');
   add.className = 'card add-card';
   add.innerHTML = '<span>+</span>';
+  add.title = '新增' + spec.label;
   add.onclick = () => openEditor(null, catId, sizeName);
   grid.appendChild(add);
+
   host.appendChild(grid);
 }
+
+/* ============ 汇总统计 ============ */
+function getItemBuyInfo(r){
+  const f = r.f || {};
+  if(r.cat === 'head.progress'){
+    const p = parsePrice(f.basePrice) + parsePrice(f.makeupFee);
+    const d = f.buyDate || (r.createdAt ? new Date(r.createdAt).toISOString().slice(0, 10) : '');
+    return { amount: p, date: d, label: (f.name || f.mold || '妆期中') + '（素头+妆费）' };
+  }
+  return {
+    amount: parsePrice(f.buyPrice),
+    date: f.buyDate || f.boughtAt || (r.createdAt ? new Date(r.createdAt).toISOString().slice(0, 10) : ''),
+    label: (CATS[r.cat]?.title(r) || '未命名')
+  };
+}
+function getItemSellInfo(r){
+  const f = r.f || {};
+  if(f.isCurrent === 'no'){
+    return {
+      amount: parsePrice(f.sellPrice),
+      date: f.sellDate || ''
+    };
+  }
+  return { amount: 0, date: '' };
+}
+
 function renderOverview(host){
+  const recs = activeRecords().filter(r => r.size === '通用' || sizes.includes(r.size));
+
+  // 统计卡片
+  let totalBuy = 0, totalSell = 0, currentCount = 0, soldCount = 0;
+  const sizeStats = {};
+  const catStats = {};
+  const monthStats = {}; // { 'YYYY-MM': { buy: 0, sell: 0 } }
+
+  recs.forEach(r => {
+    const buyInfo = getItemBuyInfo(r);
+    const sellInfo = getItemSellInfo(r);
+    totalBuy += buyInfo.amount;
+    totalSell += sellInfo.amount;
+
+    const isSold = r.f && r.f.isCurrent === 'no';
+    if(isSold) soldCount++; else currentCount++;
+
+    // 尺寸
+    const sz = r.size || '未分类';
+    if(!sizeStats[sz]) sizeStats[sz] = { buy: 0, sell: 0, count: 0 };
+    sizeStats[sz].buy += buyInfo.amount;
+    sizeStats[sz].sell += sellInfo.amount;
+    sizeStats[sz].count++;
+
+    // 种类
+    const cl = CATS[r.cat]?.label || r.cat || '其他';
+    if(!catStats[cl]) catStats[cl] = { buy: 0, sell: 0, count: 0 };
+    catStats[cl].buy += buyInfo.amount;
+    catStats[cl].sell += sellInfo.amount;
+    catStats[cl].count++;
+
+    // 月份
+    if(buyInfo.amount > 0 || buyInfo.date){
+      const bm = buyInfo.date ? String(buyInfo.date).slice(0, 7) : '未填日期';
+      if(!monthStats[bm]) monthStats[bm] = { buy: 0, sell: 0 };
+      monthStats[bm].buy += buyInfo.amount;
+    }
+    if(sellInfo.amount > 0 || sellInfo.date){
+      const sm = sellInfo.date ? String(sellInfo.date).slice(0, 7) : '未填日期';
+      if(!monthStats[sm]) monthStats[sm] = { buy: 0, sell: 0 };
+      monthStats[sm].sell += sellInfo.amount;
+    }
+  });
+
+  const net = totalBuy - totalSell;
+
+  const dash = document.createElement('div');
+  dash.className = 'dashboard';
+  dash.innerHTML = `
+    <h3>📊 财务与数量汇总</h3>
+    <div class="stat-cards">
+      <div class="stat-card"><div class="label">总购入支出</div><div class="val bad">${fmtMoney(totalBuy)}</div></div>
+      <div class="stat-card"><div class="label">总售出回血</div><div class="val good">${fmtMoney(totalSell)}</div></div>
+      <div class="stat-card"><div class="label">净支出（购入-售出）</div><div class="val">${fmtMoney(net)}</div></div>
+      <div class="stat-card"><div class="label">当前在手上</div><div class="val">${currentCount} 件</div></div>
+      <div class="stat-card"><div class="label">已售出</div><div class="val">${soldCount} 件</div></div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-box"><h4>各尺寸购入 / 售出对比</h4><canvas id="chartSize"></canvas></div>
+      <div class="chart-box"><h4>各类别购入 / 售出对比</h4><canvas id="chartCat"></canvas></div>
+      <div class="chart-box"><h4>每月支出 / 回血趋势</h4><canvas id="chartMonth"></canvas></div>
+    </div>
+
+    <div class="stat-tables">
+      <div class="stat-table-wrap">
+        <h4>按尺寸明细</h4>
+        <table class="stat-table"><thead><tr><th>尺寸</th><th class="num">数量</th><th class="num">购入</th><th class="num">售出</th></tr></thead>
+        <tbody>${Object.entries(sizeStats).map(([k,v]) => `<tr><td>${esc(k)}</td><td class="num">${v.count}</td><td class="num">${fmtMoney(v.buy)}</td><td class="num">${fmtMoney(v.sell)}</td></tr>`).join('') || '<tr><td colspan="4" style="color:#b3a79c">暂无数据</td></tr>'}</tbody></table>
+      </div>
+      <div class="stat-table-wrap">
+        <h4>按种类明细</h4>
+        <table class="stat-table"><thead><tr><th>种类</th><th class="num">数量</th><th class="num">购入</th><th class="num">售出</th></tr></thead>
+        <tbody>${Object.entries(catStats).map(([k,v]) => `<tr><td>${esc(k)}</td><td class="num">${v.count}</td><td class="num">${fmtMoney(v.buy)}</td><td class="num">${fmtMoney(v.sell)}</td></tr>`).join('') || '<tr><td colspan="4" style="color:#b3a79c">暂无数据</td></tr>'}</tbody></table>
+      </div>
+      <div class="stat-table-wrap">
+        <h4>按月份开支总结</h4>
+        <table class="stat-table"><thead><tr><th>月份</th><th class="num">当月购入</th><th class="num">当月售出</th><th class="num">当月净支出</th></tr></thead>
+        <tbody>${Object.entries(monthStats).sort((a,b) => a[0].localeCompare(b[0])).map(([k,v]) => `<tr><td>${esc(k)}</td><td class="num">${fmtMoney(v.buy)}</td><td class="num">${fmtMoney(v.sell)}</td><td class="num">${fmtMoney(v.buy - v.sell)}</td></tr>`).join('') || '<tr><td colspan="4" style="color:#b3a79c">暂无数据</td></tr>'}</tbody></table>
+      </div>
+    </div>
+  `;
+  host.appendChild(dash);
+
+  // 绘制图表
+  setTimeout(() => {
+    if(!window.Chart) return;
+    const sizeKeys = Object.keys(sizeStats);
+    const catKeys = Object.keys(catStats);
+    const monthKeys = Object.keys(monthStats).filter(k => k !== '未填日期').sort();
+    if(monthKeys.includes('未填日期')) monthKeys.push('未填日期');
+
+    const makeChart = (id, type, labels, datasets) => {
+      const el = document.getElementById(id);
+      if(!el) return;
+      const chart = new Chart(el, {
+        type,
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+          scales: type === 'bar' ? { y: { beginAtZero: true, ticks: { font: { size: 10 } } }, x: { ticks: { font: { size: 10 } } } } : {}
+        }
+      });
+      activeCharts.push(chart);
+    };
+
+    makeChart('chartSize', 'bar', sizeKeys, [
+      { label: '购入', data: sizeKeys.map(k => sizeStats[k].buy), backgroundColor: '#c98b7a' },
+      { label: '售出', data: sizeKeys.map(k => sizeStats[k].sell), backgroundColor: '#7ea88c' }
+    ]);
+    makeChart('chartCat', 'bar', catKeys, [
+      { label: '购入', data: catKeys.map(k => catStats[k].buy), backgroundColor: '#c98b7a' },
+      { label: '售出', data: catKeys.map(k => catStats[k].sell), backgroundColor: '#7ea88c' }
+    ]);
+    makeChart('chartMonth', 'line', monthKeys, [
+      { label: '当月购入', data: monthKeys.map(k => monthStats[k].buy), borderColor: '#c98b7a', backgroundColor: 'rgba(201,139,122,.15)', fill: true, tension: .3 },
+      { label: '当月售出', data: monthKeys.map(k => monthStats[k].sell), borderColor: '#7ea88c', backgroundColor: 'rgba(126,168,140,.15)', fill: true, tension: .3 }
+    ]);
+  }, 0);
+
+  // 原有卡片汇总
   let any = false;
   [...sizes, '通用'].forEach(sz => {
     const tabs = sz === '通用' ? U_TABS : SIZE_TABS;
     const cats = tabs.flatMap(t => t.cats);
-    const all = records.filter(r => r.size === sz);
+    const all = activeRecords().filter(r => r.size === sz);
     if(!all.length) return;
     any = true;
+
     const h = document.createElement('h2');
-    h.className = 'size-heading'; h.textContent = sz;
+    h.className = 'size-heading';
+    h.textContent = sz;
     host.appendChild(h);
+
     cats.forEach(c => {
-      const list = all.filter(r => r.cat === c.id).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const list = all.filter(r => r.cat === c.id)
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       if(!list.length) return;
       const t = document.createElement('div');
-      t.className = 'section-title'; t.textContent = c.label;
+      t.className = 'section-title';
+      t.textContent = c.label;
       host.appendChild(t);
       const grid = document.createElement('div');
       grid.className = 'grid';
@@ -527,6 +846,7 @@ function renderOverview(host){
       host.appendChild(grid);
     });
   });
+
   if(!any){
     const e = document.createElement('div');
     e.className = 'empty';
@@ -534,10 +854,12 @@ function renderOverview(host){
     host.appendChild(e);
   }
 }
+
 function makeCard(rec){
   const spec = CATS[rec.cat] || { title: () => '未命名', sub: () => '' };
   const card = document.createElement('div');
   card.className = 'card' + ((rec.f && rec.f.isCurrent === 'no') ? ' sold' : '');
+
   const cover = getCoverFile(rec);
   const thumb = document.createElement('div');
   thumb.className = 'thumb-box';
@@ -547,60 +869,80 @@ function makeCard(rec){
       ? `<video src="${url}" muted preload="metadata" playsinline></video>`
       : `<img src="${url}" alt="">`;
   }
+
   const info = document.createElement('div');
   info.className = 'card-info';
-  info.innerHTML = `<div class="card-name">${esc(spec.title(rec) || '未命名')}</div>
-    <div class="card-sub">${esc(spec.sub ? spec.sub(rec) : '')}</div>`;
-  card.appendChild(thumb); card.appendChild(info);
+  info.innerHTML =
+    `<div class="card-name">${esc(spec.title(rec) || '未命名')}</div>` +
+    `<div class="card-sub">${esc(spec.sub ? spec.sub(rec) : '')}</div>`;
+
+  card.appendChild(thumb);
+  card.appendChild(info);
   card.onclick = () => openDetail(rec);
   return card;
 }
+
 function renderCalendar(host, sizeName){
-  const items = records.filter(r => r.cat === 'head.progress' && r.size === sizeName && r.f && r.f.dueDate);
+  const items = activeRecords().filter(r =>
+    r.cat === 'head.progress' && r.size === sizeName && r.f && r.f.dueDate
+  );
   if(!items.length) return;
+
   const groups = {};
   items.forEach(r => {
     const m = String(r.f.dueDate).slice(0, 7);
     (groups[m] = groups[m] || []).push(r);
   });
+
   const box = document.createElement('div');
   box.className = 'calendar';
   box.innerHTML = '<h3>📅 妆期日历 · 记得催妆师</h3>';
-  const today = new Date(); today.setHours(0,0,0,0);
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+
   Object.keys(groups).sort().forEach(m => {
+    const row = document.createElement('div');
+    row.className = 'cal-month';
     const nameEl = document.createElement('div');
     nameEl.className = 'cal-month-name';
     nameEl.textContent = m.replace('-', ' 年 ') + ' 月';
-    box.appendChild(nameEl);
-    groups[m].sort((a,b) => a.f.dueDate.localeCompare(b.f.dueDate)).forEach(r => {
+    row.appendChild(nameEl);
+
+    groups[m].sort((a, b) => a.f.dueDate.localeCompare(b.f.dueDate)).forEach(r => {
       const d = new Date(r.f.dueDate + 'T00:00:00');
       const diff = Math.round((d - today) / 86400000);
       let cls = '', badge = '';
       if(diff < 0){ cls = 'overdue'; badge = `已超期 ${-diff} 天`; }
       else if(diff === 0){ cls = 'today'; badge = '今天到期'; }
-      else badge = `还有 ${diff} 天`;
+      else { cls = diff <= 14 ? 'soon' : ''; badge = `还有 ${diff} 天`; }
+
       const el = document.createElement('div');
       el.className = 'cal-item ' + cls;
-      el.innerHTML = `<div class="cal-date">${esc(String(r.f.dueDate).slice(5))}</div>
-        <div class="cal-body"><b>${esc(r.f.artist || '未填妆师')}妆</b> · ${esc(r.f.company || '')} ${esc(r.f.name || '')}</div>
-        <div class="cal-badge">${badge}</div>`;
+      el.innerHTML =
+        `<div class="cal-date">${esc(String(r.f.dueDate).slice(5))}</div>` +
+        `<div class="cal-body"><b>${esc(r.f.artist || '未填妆师')}妆</b> · ${esc(r.f.company || '')} ${esc(r.f.name || '')}</div>` +
+        `<div class="cal-badge">${badge}</div>`;
       el.onclick = () => openDetail(r);
-      box.appendChild(el);
+      row.appendChild(el);
     });
+    box.appendChild(row);
   });
   host.appendChild(box);
 }
 
+/* ============ 编辑器 ============ */
 let tmpFiles = [], tmpCover = null, editingRec = null, editingCat = null, editingSize = null;
 
 function fieldHTML(f, value){
-  const id = 'f_' + f.k, v = esc(value || '');
-  if(f.t === 'textarea') return `<label class="field"><span>${esc(f.l)}</span><textarea id="${id}">${v}</textarea></label>`;
+  const id = 'f_' + f.k;
+  const v = esc(value || '');
+  if(f.t === 'textarea')
+    return `<label class="field"><span>${esc(f.l)}</span><textarea id="${id}">${v}</textarea></label>`;
   if(f.t === 'select'){
     const opts = (f.opts || ['']).map(o => `<option value="${esc(o)}"${o === (value || '') ? ' selected' : ''}>${esc(o || '—')}</option>`).join('');
     return `<label class="field"><span>${esc(f.l)}</span><select id="${id}">${opts}</select></label>`;
   }
-  if(f.t === 'date') return `<label class="field"><span>${esc(f.l)}</span><input type="date" id="${id}" value="${v}"></label>`;
+  if(f.t === 'date')
+    return `<label class="field"><span>${esc(f.l)}</span><input type="date" id="${id}" value="${v}"></label>`;
   return `<label class="field"><span>${esc(f.l)}</span><input type="text" id="${id}" value="${v}"></label>`;
 }
 
@@ -616,8 +958,10 @@ function openEditor(rec, catId, sizeName){
   const box = document.createElement('div');
   box.className = 'modal-box';
 
-  let html = `<div class="modal-head"><span>${rec ? '编辑' : '新增'} · ${esc(spec.label)}</span><button class="close">×</button></div><div class="modal-body"><div class="form-grid">`;
+  let html = `<div class="modal-head"><span>${rec ? '编辑' : '新增'} · ${esc(spec.label)}</span><button class="close">×</button></div><div class="modal-body">`;
+  html += '<div class="form-grid">';
   spec.fields.forEach(fld => { html += fieldHTML(fld, f[fld.k]); });
+
   if(spec.price){
     html += `
       <label class="field"><span>是否为当前人口</span>
@@ -626,30 +970,42 @@ function openEditor(rec, catId, sizeName){
           <option value="no"${f.isCurrent === 'no' ? ' selected' : ''}>否（已卖出）</option>
         </select>
       </label>
-      <label class="field" id="sellWrap"><span>卖出价</span><input type="text" id="f_sellPrice" value="${esc(f.sellPrice || '')}"></label>`;
+      <label class="field"><span>购入时间</span><input type="date" id="f_buyDate" value="${esc(f.buyDate || f.boughtAt || '')}"></label>
+      <label class="field sell-field"><span>卖出价</span><input type="text" id="f_sellPrice" value="${esc(f.sellPrice || '')}"></label>
+      <label class="field sell-field"><span>售出时间</span><input type="date" id="f_sellDate" value="${esc(f.sellDate || '')}"></label>`;
   }
   if(spec.inProduction){
-    html += `<label class="field"><span>是否在工期中</span>
-      <select id="f_inProduction">
-        <option value="no"${f.inProduction !== 'yes' ? ' selected' : ''}>否（已成团/到手）</option>
-        <option value="yes"${f.inProduction === 'yes' ? ' selected' : ''}>是（工期中）</option>
-      </select></label>`;
+    html += `
+      <label class="field"><span>是否在工期中</span>
+        <select id="f_inProduction">
+          <option value="no"${f.inProduction !== 'yes' ? ' selected' : ''}>否（已成团/到手）</option>
+          <option value="yes"${f.inProduction === 'yes' ? ' selected' : ''}>是（工期中）</option>
+        </select>
+      </label>`;
   }
-  html += `</div><div class="files-wrap">`;
+  html += '</div>';
+
+  html += '<div class="files-wrap">';
   spec.fileGroups.forEach(g => {
-    html += `<div class="file-group" data-role="${g.k}">
-      <div class="fg-head">${esc(g.l)}</div>
-      <div class="fg-thumbs"></div>
-      <label class="btn-mini">+ 添加照片 / 视频
-        <input type="file" accept="image/*,video/*" multiple hidden>
-      </label></div>`;
+    html += `
+      <div class="file-group" data-role="${g.k}">
+        <div class="fg-head">${esc(g.l)}</div>
+        <div class="fg-thumbs"></div>
+        <label class="btn-mini">+ 添加照片 / 视频
+          <input type="file" accept="image/*,video/*" multiple hidden>
+        </label>
+      </div>`;
   });
-  html += `</div></div><div class="modal-foot">
-      <div>${rec ? '<button class="danger" id="btnDel">删除卡片</button>' : ''}</div>
+  html += '</div>';
+
+  html += `</div>
+    <div class="modal-foot">
+      <div>${rec ? '<button class="danger" id="btnDel">移入回收站</button>' : ''}</div>
       <div style="display:flex;gap:10px">
         <button id="btnCancel">取消</button>
         <button class="primary" id="btnSave">保存</button>
-      </div></div>`;
+      </div>
+    </div>`;
 
   box.innerHTML = html;
   overlay.appendChild(box);
@@ -660,15 +1016,23 @@ function openEditor(rec, catId, sizeName){
   overlay.onclick = e => { if(e.target === overlay) closeModal(); };
 
   if(spec.price){
-    const curSel = $('#f_isCurrent', box), sellWrap = $('#sellWrap', box);
-    const sync = () => { sellWrap.style.display = curSel.value === 'no' ? '' : 'none'; };
-    curSel.onchange = sync; sync();
+    const curSel = $('#f_isCurrent', box);
+    const sync = () => {
+      const showSell = curSel.value === 'no';
+      $$('.sell-field', box).forEach(el => { el.style.display = showSell ? '' : 'none'; });
+    };
+    curSel.onchange = sync;
+    sync();
   }
+
   function applyShowIf(){
     spec.fields.forEach(fld => {
       if(!fld.showIf) return;
-      const el = $('#f_' + fld.k, box), src = $('#f_' + fld.showIf.k, box);
-      if(el && src) el.closest('.field').style.display = (src.value === fld.showIf.v) ? '' : 'none';
+      const el = $('#f_' + fld.k, box);
+      if(!el) return;
+      const src = $('#f_' + fld.showIf.k, box);
+      const wrap = el.closest('.field');
+      wrap.style.display = (src && src.value === fld.showIf.v) ? '' : 'none';
     });
   }
   spec.fields.forEach(fld => {
@@ -683,7 +1047,8 @@ function openEditor(rec, catId, sizeName){
     const role = groupEl.dataset.role;
     const input = $('input[type=file]', groupEl);
     input.onchange = e => {
-      Array.from(e.target.files || []).forEach(fl => {
+      const files = Array.from(e.target.files || []);
+      files.forEach(fl => {
         tmpFiles.push({ id: uid(), name: fl.name, mime: fl.type, blob: fl, role });
       });
       if(!tmpCover && tmpFiles.length) tmpCover = tmpFiles[0].id;
@@ -702,13 +1067,20 @@ function openEditor(rec, catId, sizeName){
     });
     if(spec.price){
       newF.isCurrent = $('#f_isCurrent', box).value;
+      newF.buyDate = ($('#f_buyDate', box).value || '').trim();
       newF.sellPrice = ($('#f_sellPrice', box).value || '').trim();
+      newF.sellDate = ($('#f_sellDate', box).value || '').trim();
     }
-    if(spec.inProduction) newF.inProduction = $('#f_inProduction', box).value;
+    if(spec.inProduction){
+      newF.inProduction = $('#f_inProduction', box).value;
+    }
 
     const uploadedFiles = [];
     for(const f of tmpFiles){
-      if(f.path && !f.blob){ uploadedFiles.push({ id:f.id, name:f.name, mime:f.mime, role:f.role, path:f.path }); continue; }
+      if(f.path && !f.blob){
+        uploadedFiles.push({ id:f.id, name:f.name, mime:f.mime, role:f.role, path:f.path });
+        continue;
+      }
       if(f.blob){
         const safeName = (f.name || 'file').replace(/[^\w.\-\u4e00-\u9fa5]/g, '_');
         const path = `${currentUser.id}/${f.id}-${safeName}`;
@@ -719,17 +1091,26 @@ function openEditor(rec, catId, sizeName){
     }
 
     const coverId = tmpCover || (uploadedFiles[0] ? uploadedFiles[0].id : null);
+    const nowIso = new Date().toISOString();
+
     if(editingRec){
       const { error } = await sbClient.from('items').update({
-        size: editingSize, cat: editingCat, fields: newF,
-        files: uploadedFiles, cover_file_id: coverId,
-        updated_at: new Date().toISOString()
+        size: editingSize,
+        cat: editingCat,
+        fields: newF,
+        files: uploadedFiles,
+        cover_file_id: coverId,
+        updated_at: nowIso
       }).eq('id', editingRec.id);
       if(error){ alert('保存失败：' + error.message); return; }
     } else {
       const { error } = await sbClient.from('items').insert({
-        size: editingSize, cat: editingCat, fields: newF,
-        files: uploadedFiles, cover_file_id: coverId
+        user_id: currentUser.id,
+        size: editingSize,
+        cat: editingCat,
+        fields: newF,
+        files: uploadedFiles,
+        cover_file_id: coverId
       });
       if(error){ alert('保存失败：' + error.message); return; }
     }
@@ -741,8 +1122,12 @@ function openEditor(rec, catId, sizeName){
 
   if(rec){
     $('#btnDel', box).onclick = async () => {
-      if(!confirm('确定删除这张卡片吗？无法恢复。')) return;
-      const { error } = await sbClient.from('items').delete().eq('id', rec.id);
+      if(!confirm('把这张卡片移入回收站吗？7 天内可以在回收站恢复。')) return;
+      const nf = { ...rec.f, _deletedAt: new Date().toISOString() };
+      const { error } = await sbClient.from('items').update({
+        fields: nf,
+        updated_at: new Date().toISOString()
+      }).eq('id', rec.id);
       if(error){ alert('删除失败：' + error.message); return; }
       await loadAll();
       closeModal();
@@ -763,23 +1148,32 @@ function renderThumbs(box, spec){
       t.innerHTML = isVideo(file)
         ? `<video src="${url}" muted preload="metadata" playsinline></video>`
         : `<img src="${url}" alt="">`;
+
       const star = document.createElement('button');
-      star.className = 't-btn star'; star.textContent = '★'; star.title = '设为封面';
+      star.className = 't-btn star';
+      star.textContent = '★';
+      star.title = '设为封面';
       star.onclick = e => { e.preventDefault(); e.stopPropagation(); tmpCover = file.id; renderThumbs(box, spec); };
+
       const del = document.createElement('button');
-      del.className = 't-btn del'; del.textContent = '×'; del.title = '删除';
+      del.className = 't-btn del';
+      del.textContent = '×';
+      del.title = '删除';
       del.onclick = e => {
         e.preventDefault(); e.stopPropagation();
         tmpFiles = tmpFiles.filter(x => x.id !== file.id);
         if(tmpCover === file.id) tmpCover = null;
         renderThumbs(box, spec);
       };
-      t.appendChild(star); t.appendChild(del);
+
+      t.appendChild(star);
+      t.appendChild(del);
       host.appendChild(t);
     });
   });
 }
 
+/* ============ 详情 ============ */
 function openDetail(rec){
   const spec = CATS[rec.cat];
   const files = rec.files || [];
@@ -788,9 +1182,12 @@ function openDetail(rec){
 
   const overlay = document.createElement('div');
   overlay.className = 'modal-overlay';
+
   const box = document.createElement('div');
   box.className = 'modal-box detail';
-  box.innerHTML = `<div class="modal-head"><span>${esc(spec.label)}</span><button class="close">×</button></div>
+
+  box.innerHTML = `
+    <div class="modal-head"><span>${esc(spec.label)}</span><button class="close">×</button></div>
     <div class="detail-body">
       <div class="detail-left">
         <div class="stage" id="stage"></div>
@@ -802,12 +1199,15 @@ function openDetail(rec){
         <div class="actions" id="dActions"></div>
       </div>
     </div>`;
+
   overlay.appendChild(box);
   $('#modalRoot').appendChild(overlay);
+
   $('.close', box).onclick = closeModal;
   overlay.onclick = e => { if(e.target === overlay) closeModal(); };
 
   $('#dTitle', box).textContent = spec.title(rec) || '未命名';
+
   const kv = $('#dFields', box);
   const sold = rec.f && rec.f.isCurrent === 'no';
   spec.fields.forEach(fld => {
@@ -818,16 +1218,26 @@ function openDetail(rec){
     d.innerHTML = `<span>${esc(fld.l)}</span><b>${esc(v)}</b>`;
     kv.appendChild(d);
   });
+
   if(spec.price){
+    const d0 = document.createElement('div');
+    d0.className = 'kv';
+    d0.innerHTML = `<span>购入时间</span><b>${esc(rec.f.buyDate || rec.f.boughtAt || '未填')}</b>`;
+    kv.appendChild(d0);
+
     const d1 = document.createElement('div');
     d1.className = 'kv';
     d1.innerHTML = `<span>是否为当前人口</span><b>${sold ? '否（已卖出）' : '是'}</b>`;
     kv.appendChild(d1);
-    if(sold && rec.f.sellPrice){
+    if(sold){
       const d2 = document.createElement('div');
       d2.className = 'kv';
-      d2.innerHTML = `<span>卖出价</span><b>${esc(rec.f.sellPrice)}</b>`;
+      d2.innerHTML = `<span>卖出价</span><b>${esc(rec.f.sellPrice || '未填')}</b>`;
       kv.appendChild(d2);
+      const d3 = document.createElement('div');
+      d3.className = 'kv';
+      d3.innerHTML = `<span>售出时间</span><b>${esc(rec.f.sellDate || '未填')}</b>`;
+      kv.appendChild(d3);
     }
   }
   if(spec.inProduction){
@@ -837,8 +1247,10 @@ function openDetail(rec){
     kv.appendChild(d);
   }
 
-  const stage = $('#stage', box), strip = $('#strip', box);
+  const stage = $('#stage', box);
+  const strip = $('#strip', box);
   if(sold) stage.classList.add('sold');
+
   function showStage(i){
     const f = files[i];
     if(!f){ stage.innerHTML = '<div class="stage-empty">暂无照片</div>'; return; }
@@ -857,12 +1269,15 @@ function openDetail(rec){
         ? `<video src="${url}" muted preload="metadata"></video>`
         : `<img src="${url}" alt="">`;
       el.onclick = () => {
-        curIdx = i; showStage(i);
+        curIdx = i;
+        showStage(i);
         $$('.fs', strip).forEach((x, j) => x.classList.toggle('active', j === i));
       };
       strip.appendChild(el);
     });
-  } else showStage(0);
+  } else {
+    showStage(0);
+  }
 
   const actions = $('#dActions', box);
   const btnEdit = document.createElement('button');
@@ -875,18 +1290,25 @@ function openDetail(rec){
     btnDone.className = 'primary';
     btnDone.textContent = '✅ 化完妆了 → 转为带妆头';
     btnDone.onclick = async () => {
-      if(!confirm('将把这张卡片转为「带妆头」，继续吗？')) return;
+      if(!confirm('将把这张「妆期中」卡片转成「带妆头」卡片，并移到带妆头分区。继续吗？')) return;
       await completeMakeup(rec);
     };
     actions.appendChild(btnDone);
   }
 
   const btnDel = document.createElement('button');
-  btnDel.className = 'danger'; btnDel.textContent = '删除';
+  btnDel.className = 'danger';
+  btnDel.textContent = '移入回收站';
   btnDel.onclick = async () => {
-    if(!confirm('确定删除这张卡片吗？无法恢复。')) return;
-    await sbClient.from('items').delete().eq('id', rec.id);
-    await loadAll(); closeModal(); render();
+    if(!confirm('把这张卡片移入回收站吗？7 天内可以在回收站恢复。')) return;
+    const nf = { ...rec.f, _deletedAt: new Date().toISOString() };
+    await sbClient.from('items').update({
+      fields: nf,
+      updated_at: new Date().toISOString()
+    }).eq('id', rec.id);
+    await loadAll();
+    closeModal();
+    render();
   };
   actions.appendChild(btnDel);
 }
@@ -894,40 +1316,151 @@ function openDetail(rec){
 async function completeMakeup(rec){
   const f = rec.f || {};
   const nf = {
-    name: f.name || '', company: f.company || '', mold: f.mold || '',
-    birth: f.birth || '', artist: f.artist || '', makeupDate: todayStr(),
-    skin: f.skin || '', headCirc: f.headCirc || '', eyeSize: f.eyeSize || '',
-    makeupType: f.makeupType || '', cert: f.cert || '',
-    buyPrice: f.basePrice || '', isCurrent: 'yes', sellPrice: '',
+    name: f.name || '',
+    company: f.company || '',
+    mold: f.mold || '',
+    birth: f.birth || '',
+    artist: f.artist || '',
+    makeupDate: todayStr(),
+    skin: f.skin || '',
+    headCirc: f.headCirc || '',
+    eyeSize: f.eyeSize || '',
+    makeupType: f.makeupType || '',
+    cert: f.cert || '',
+    buyPrice: f.basePrice || '',
+    buyDate: f.buyDate || '',
+    isCurrent: 'yes',
+    sellPrice: '',
+    sellDate: '',
   };
-  const files = (rec.files || []).map(x => ({ id:x.id, name:x.name, mime:x.mime, role:'finish', path:x.path }));
-  const coverId = rec.coverFileId || (files[0] ? files[0].id : null);
+  const files = (rec.files || []).map(x => ({ ...x, role: 'finish' }));
 
   const { error } = await sbClient.from('items').insert({
-    size: rec.size, cat: 'head.painted', fields: nf,
-    files, cover_file_id: coverId
+    user_id: currentUser.id,
+    size: rec.size,
+    cat: 'head.painted',
+    fields: nf,
+    files,
+    cover_file_id: rec.coverFileId || (files[0] ? files[0].id : null),
   });
   if(error){ alert('转换失败：' + error.message); return; }
+
   await sbClient.from('items').delete().eq('id', rec.id);
-  await loadAll(); closeModal(); render();
+  await loadAll();
+  closeModal();
+  render();
 }
 
 function closeModal(){ $('#modalRoot').innerHTML = ''; }
 
+/* ============ 尺寸与回收站 ============ */
 async function addSize(){
   const name = prompt('新尺寸名称（例如：三分男 / 叔 / 八分）');
   if(name === null) return;
   const n = name.trim();
   if(!n) return;
   if(n === '通用' || n === '汇总' || sizes.includes(n)){ alert('名称已存在或不可用'); return; }
+
+  // 如果曾在回收站里，恢复它
+  const idx = deletedSizes.findIndex(d => d.name === n);
+  if(idx >= 0) deletedSizes.splice(idx, 1);
+
   sizes.push(n);
-  await saveSizes();
+  await saveSettings();
   state.tab = n; state.sub = null; state.sub2 = null;
   render();
 }
 
+function openTrashModal(){
+  const tr = trashRecords();
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  const box = document.createElement('div');
+  box.className = 'modal-box';
+  box.style.maxWidth = '680px';
+
+  const sizeHTML = deletedSizes.length ? deletedSizes.map(ds => {
+    const remainMs = SEVEN_DAYS - (Date.now() - new Date(ds.deletedAt).getTime());
+    const remainDays = Math.max(0, Math.ceil(remainMs / 86400000));
+    return `<div class="trash-item">
+      <div class="meta">
+        <div>📁 尺寸：<b>${esc(ds.name)}</b></div>
+        <div class="sub">删除于 ${new Date(ds.deletedAt).toLocaleString()} · 剩余 ${remainDays} 天可恢复</div>
+      </div>
+      <button class="primary" data-restore-size="${esc(ds.name)}">恢复</button>
+    </div>`;
+  }).join('') : '<div style="color:#b3a79c;font-size:12.5px">没有已删除的尺寸</div>';
+
+  const recHTML = tr.length ? tr.map(r => {
+    const dt = r.f._deletedAt;
+    const remainMs = SEVEN_DAYS - (Date.now() - new Date(dt).getTime());
+    const remainDays = Math.max(0, Math.ceil(remainMs / 86400000));
+    const spec = CATS[r.cat] || { label: r.cat, title: () => '未命名' };
+    return `<div class="trash-item">
+      <div class="meta">
+        <div>🃏 ${esc(spec.label)} · <b>${esc(spec.title(r))}</b>（${esc(r.size)}）</div>
+        <div class="sub">删除于 ${new Date(dt).toLocaleString()} · 剩余 ${remainDays} 天可恢复</div>
+      </div>
+      <button class="primary" data-restore-item="${esc(r.id)}">恢复</button>
+    </div>`;
+  }).join('') : '<div style="color:#b3a79c;font-size:12.5px">没有已删除的卡片</div>';
+
+  box.innerHTML = `
+    <div class="modal-head"><span>♻️ 回收站（删除后保留 7 天）</span><button class="close">×</button></div>
+    <div class="modal-body">
+      <div style="margin-bottom:18px">
+        <div class="section-title" style="margin-top:0">已删除的尺寸标签</div>
+        <div class="trash-list">${sizeHTML}</div>
+      </div>
+      <div>
+        <div class="section-title">已删除的娃物卡片</div>
+        <div class="trash-list">${recHTML}</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <div></div>
+      <button id="trashClose">关闭</button>
+    </div>`;
+
+  overlay.appendChild(box);
+  $('#modalRoot').appendChild(overlay);
+  $('.close', box).onclick = closeModal;
+  $('#trashClose', box).onclick = closeModal;
+  overlay.onclick = e => { if(e.target === overlay) closeModal(); };
+
+  $$('[data-restore-size]', box).forEach(btn => {
+    btn.onclick = async () => {
+      const name = btn.dataset.restoreSize;
+      if(!sizes.includes(name)) sizes.push(name);
+      deletedSizes = deletedSizes.filter(d => d.name !== name);
+      await saveSettings();
+      await loadAll();
+      closeModal();
+      render();
+    };
+  });
+
+  $$('[data-restore-item]', box).forEach(btn => {
+    btn.onclick = async () => {
+      const id = btn.dataset.restoreItem;
+      const rec = records.find(x => x.id === id);
+      if(!rec) return;
+      const nf = { ...rec.f };
+      delete nf._deletedAt;
+      await sbClient.from('items').update({
+        fields: nf,
+        updated_at: new Date().toISOString()
+      }).eq('id', id);
+      await loadAll();
+      closeModal();
+      render();
+    };
+  });
+}
+
+/* ============ 导入导出 ============ */
 function exportBackup(){
-  const blob = new Blob([JSON.stringify({ version:2, sizes, records }, null, 2)], { type:'application/json' });
+  const blob = new Blob([JSON.stringify({ version:3, sizes, deletedSizes, records }, null, 2)], { type:'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = `bjd-backup-${todayStr()}.json`;
@@ -943,7 +1476,7 @@ async function importBackup(file){
 
   if(Array.isArray(data.sizes)){
     for(const s of data.sizes) if(!sizes.includes(s)) sizes.push(s);
-    await saveSizes();
+    await saveSettings();
   }
   const recs = data.records || [];
   for(const r of recs){
@@ -964,8 +1497,12 @@ async function importBackup(file){
       if(path) files.push({ id: f.id || uid(), name: f.name || '', mime: f.mime || '', role: f.role || 'photo', path });
     }
     await sbClient.from('items').insert({
-      size: r.size, cat: r.cat, fields: r.f || {},
-      files, cover_file_id: r.coverFileId || (files[0] ? files[0].id : null)
+      user_id: currentUser.id,
+      size: r.size,
+      cat: r.cat,
+      fields: r.f || {},
+      files,
+      cover_file_id: r.coverFileId || (files[0] ? files[0].id : null)
     });
   }
   await loadAll();
@@ -973,6 +1510,7 @@ async function importBackup(file){
   alert('导入完成 ✅');
 }
 
+/* ============ 事件绑定 ============ */
 initSupabase();
 
 $('#btnExport').onclick = exportBackup;
@@ -981,6 +1519,7 @@ $('#fileImport').onchange = async e => {
   const f = e.target.files[0];
   if(f){ await importBackup(f); e.target.value = ''; }
 };
+$('#btnTrash').onclick = openTrashModal;
 $('#btnLogout').onclick = async () => {
   if(sbClient){
     await sbClient.auth.signOut();
