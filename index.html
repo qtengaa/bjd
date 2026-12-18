@@ -56,7 +56,6 @@ main{padding:22px 20px 60px;max-width:1500px;margin:0 auto}
 .card-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card-sub{font-size:11px;color:#a89b90;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:14px}
 
-/* 卡片底部状态与价格 */
 .card-status-row{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:7px;padding-top:7px;border-top:1px solid #f4efe9;font-size:10.5px}
 .status-tag{border:none;border-radius:999px;padding:3px 9px;font-size:10.5px;font-weight:600;color:#fff;cursor:pointer;white-space:nowrap;line-height:1.3}
 .price-buy{color:#2e7d32;font-weight:600;white-space:nowrap}
@@ -64,6 +63,7 @@ main{padding:22px 20px 60px;max-width:1500px;margin:0 auto}
 .price-ideal{font-weight:600;white-space:nowrap}
 .price-pnl{font-weight:600;white-space:nowrap}
 .price-muted{color:#b3a79c;white-space:nowrap}
+.pending-badge{font-size:10px;padding:2px 6px;border-radius:999px;background:#fff3e0;color:#c96b4a;font-weight:600;white-space:nowrap}
 
 .active-daideng{background:#9ca3af}
 .active-biliu{background:#4c8c6b}
@@ -110,6 +110,36 @@ main{padding:22px 20px 60px;max-width:1500px;margin:0 auto}
 .stat-table td.num,.stat-table th.num{text-align:right;font-variant-numeric:tabular-nums}
 .size-dashboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;align-items:start}
 .size-dashboard-grid .chart-box,.size-dashboard-grid .stat-table-wrap{margin:0}
+
+/* 待补尾款时间轴 */
+.timeline-wrap{display:flex;flex-direction:column;gap:8px}
+.timeline-month-title{font-size:12px;color:#c98b7a;font-weight:700;margin:8px 0 2px;letter-spacing:.04em}
+.timeline-item{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:10px;background:#faf7f4;border:1px solid #eee7df;font-size:12.5px}
+.timeline-item.overdue{background:#fdf1f0;border-color:#f3d6d3}
+.timeline-item.today{background:#fff6e8;border-color:#f0dfc4}
+.timeline-item.receive{background:#f3f8f5;border-color:#d8e8de}
+.timeline-date{width:82px;flex-shrink:0;font-variant-numeric:tabular-nums;color:#7b6f66;font-size:12px}
+.timeline-main{flex:1;min-width:0}
+.timeline-title{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.timeline-sub{font-size:11px;color:#a89b90;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.timeline-amount{font-weight:700;white-space:nowrap}
+.timeline-amount.pay{color:#dc2626}
+.timeline-amount.receive{color:#2e7d32}
+.timeline-badge{font-size:10.5px;padding:2px 7px;border-radius:999px;background:#fff;border:1px solid #eee;color:#a89b90;white-space:nowrap}
+.timeline-badge.overdue{color:#b4534b;border-color:#f3c9c5;background:#fff}
+.timeline-badge.today{color:#c9891f;border-color:#f0d7ad;background:#fff}
+.timeline-badge.receive{color:#2e7d32;border-color:#cde3d4;background:#fff}
+
+/* 付款编辑器 */
+.pay-box{margin-top:16px;padding:14px;border:1px solid #eee5db;border-radius:12px;background:#fcfaf8}
+.pay-head{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;color:#7b6f66;margin-bottom:10px}
+.pay-total{color:#c98b7a;font-variant-numeric:tabular-nums}
+.pay-sec{margin-top:10px}
+.pay-sec.hidden{display:none}
+.inst-row{display:flex;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
+.inst-row input[type=date],.inst-row input[type=text]{border:1px solid #e5dcd3;border-radius:7px;padding:5px 7px;font-size:12px;background:#fff;font-family:inherit}
+.inst-row input[type=text]{width:92px}
+.inline-check{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:#8b7e74;cursor:pointer}
 
 .calendar{background:#fff;border-radius:14px;padding:16px 18px;margin-bottom:22px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
 .calendar h3{margin:0 0 12px;font-size:14px}
@@ -165,7 +195,10 @@ main{padding:22px 20px 60px;max-width:1500px;margin:0 auto}
 .kv{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #f4efe9;font-size:13px}
 .kv span{color:#a89b90;width:118px;flex-shrink:0;font-size:12.5px}
 .kv b{font-weight:500;word-break:break-all;flex:1}
+.kv b .pay-detail-line{display:block;margin-bottom:3px;font-weight:400}
 .actions{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
+
+.match-item{display:flex;gap:8px;align-items:flex-start;padding:8px;border:1px solid #f0eae3;border-radius:10px;margin-bottom:8px;background:#fcfaf8}
 
 .auth-screen{position:fixed;inset:0;background:#f6f2ee;display:flex;align-items:center;justify-content:center;z-index:200;padding:20px}
 .auth-card{background:#fff;border-radius:18px;padding:28px;width:100%;max-width:400px;box-shadow:0 10px 40px rgba(0,0,0,.08)}
@@ -265,7 +298,6 @@ let state = { tab: '汇总', sub: null, sub2: null };
 let activeCharts = [];
 let statusMenuEl = null;
 
-// 当前分类排序上下文
 let currentRecsList = [];
 let currentSortContext = null;
 let draggingId = null;
@@ -305,23 +337,203 @@ function getStatus(rec){
 }
 const isSold = rec => getStatus(rec) === '已出';
 
-function getBuyPriceNumber(r){
-  const f = r.f || {};
-  if(r.cat === 'head.progress') return parsePrice(f.basePrice) + parsePrice(f.makeupFee);
-  if(r.cat === 'makeupSlot') return parsePrice(f.makeupFee);
-  return parsePrice(f.buyPrice);
+/* ============ 付款计划核心 ============ */
+function emptyPayment(mode = 'full'){
+  return {
+    mode,
+    channel: '',
+    fullAmount: '',
+    fullDate: '',
+    installments: [],
+    depositAmount: '',
+    depositDate: '',
+    balanceAmount: '',
+    balanceDate: '',
+    depositPaid: false,
+    balancePaid: false,
+  };
 }
-function getBuyDateStr(r){
+
+function normalizePayment(p){
+  if(!p || typeof p !== 'object') return null;
+  const mode = ['full','installment','deposit'].includes(p.mode) ? p.mode : 'full';
+  return {
+    mode,
+    channel: p.channel || '',
+    fullAmount: p.fullAmount ?? '',
+    fullDate: p.fullDate || '',
+    installments: Array.isArray(p.installments)
+      ? p.installments.map(it => ({
+          date: it.date || '',
+          amount: it.amount ?? '',
+          paid: !!it.paid,
+        }))
+      : [],
+    depositAmount: p.depositAmount ?? '',
+    depositDate: p.depositDate || '',
+    balanceAmount: p.balanceAmount ?? '',
+    balanceDate: p.balanceDate || '',
+    depositPaid: !!p.depositPaid,
+    balancePaid: !!p.balancePaid,
+  };
+}
+
+function fallbackPayment(amount, date){
+  if((amount === '' || amount === null || amount === undefined) && !date) return null;
+  return {
+    mode: 'full',
+    channel: '',
+    fullAmount: amount ?? '',
+    fullDate: date || '',
+    installments: [],
+    depositAmount: '',
+    depositDate: '',
+    balanceAmount: '',
+    balanceDate: '',
+    depositPaid: true,
+    balancePaid: true,
+  };
+}
+
+function getPaymentEvents(payment, fallbackAmount, fallbackDate){
+  const p = normalizePayment(payment);
+  const fbAmount = parsePrice(fallbackAmount);
+  const fbDate = fallbackDate || '';
+
+  if(!p){
+    if(fbAmount > 0 || fbDate) return [{ amount: fbAmount, date: fbDate, type: '全款' }];
+    return [];
+  }
+
+  if(p.mode === 'full'){
+    const amt = parsePrice(p.fullAmount) || fbAmount;
+    const dt = p.fullDate || fbDate;
+    if(amt > 0 || dt) return [{ amount: amt, date: dt, type: '全款' }];
+    return [];
+  }
+
+  if(p.mode === 'installment'){
+    const list = p.installments
+      .map(it => ({ amount: parsePrice(it.amount), date: it.date || '', paid: !!it.paid }))
+      .filter(it => it.amount > 0 || it.date);
+    if(list.length) return list.map(it => ({ amount: it.amount, date: it.date, type: '分期', paid: it.paid }));
+    if(fbAmount > 0 || fbDate) return [{ amount: fbAmount, date: fbDate, type: '全款' }];
+    return [];
+  }
+
+  if(p.mode === 'deposit'){
+    const events = [];
+    const depAmt = parsePrice(p.depositAmount);
+    const balAmt = parsePrice(p.balanceAmount);
+    if(depAmt > 0 || p.depositDate){
+      events.push({ amount: depAmt, date: p.depositDate || '', type: '定金', paid: !!p.depositPaid });
+    }
+    if(balAmt > 0 || p.balanceDate){
+      events.push({ amount: balAmt, date: p.balanceDate || '', type: '尾款', paid: !!p.balancePaid });
+    }
+    if(events.length) return events;
+    if(fbAmount > 0 || fbDate) return [{ amount: fbAmount, date: fbDate, type: '全款' }];
+    return [];
+  }
+  return [];
+}
+
+function paymentTotal(payment, fallbackAmount){
+  const events = getPaymentEvents(payment, fallbackAmount, '');
+  return events.reduce((s, e) => s + e.amount, 0);
+}
+
+function paymentPrimaryDate(payment, fallbackDate){
+  const events = getPaymentEvents(payment, '', fallbackDate).filter(e => e.date);
+  if(!events.length) return fallbackDate || '';
+  events.sort((a, b) => a.date.localeCompare(b.date));
+  return events[0].date;
+}
+
+function paymentPendingEvents(payment, fallbackAmount, fallbackDate){
+  const p = normalizePayment(payment);
+  if(!p) return [];
+  const res = [];
+  if(p.mode === 'installment'){
+    p.installments.forEach((it, idx) => {
+      if(it.paid) return;
+      const amt = parsePrice(it.amount);
+      if(amt <= 0 && !it.date) return;
+      res.push({ kind: 'installment', idx, amount: amt, date: it.date || '' });
+    });
+  } else if(p.mode === 'deposit'){
+    if(!p.depositPaid){
+      const amt = parsePrice(p.depositAmount);
+      if(amt > 0 || p.depositDate) res.push({ kind: 'deposit', amount: amt, date: p.depositDate || '' });
+    }
+    if(!p.balancePaid){
+      const amt = parsePrice(p.balanceAmount);
+      if(amt > 0 || p.balanceDate) res.push({ kind: 'balance', amount: amt, date: p.balanceDate || '' });
+    }
+  }
+  return res;
+}
+
+/* 哪些付款字段属于哪个记录 */
+function getRecordPayFields(r){
   const f = r.f || {};
-  if(r.cat === 'head.progress') return f.buyDate || '';
-  if(r.cat === 'makeupSlot') return f.sendDate || '';
-  return f.buyDate || f.boughtAt || '';
+  if(r.cat === 'head.progress'){
+    return [
+      { key: 'basePayment', label: '素头购入', fbAmount: f.basePrice, fbDate: f.buyDate },
+      { key: 'makeupPayment', label: '妆费/妆额', fbAmount: f.makeupFee, fbDate: f.sendDate || '' },
+    ];
+  }
+  if(r.cat === 'head.painted' && (f.basePayment || f.makeupPayment)){
+    return [
+      { key: 'basePayment', label: '素头购入', fbAmount: f.basePrice || '', fbDate: f.buyDate || '' },
+      { key: 'makeupPayment', label: '妆费/妆额', fbAmount: f.makeupFee || '', fbDate: '' },
+    ];
+  }
+  if(r.cat === 'makeupSlot'){
+    return [
+      { key: 'makeupPayment', label: '妆费/妆额', fbAmount: f.makeupFee, fbDate: f.sendDate || '' },
+    ];
+  }
+  return [
+    { key: 'buyPayment', label: '购入', fbAmount: f.buyPrice, fbDate: f.buyDate || f.boughtAt || '' },
+  ];
+}
+
+function getBuyEvents(r){
+  const f = r.f || {};
+  const fields = getRecordPayFields(r);
+  const events = [];
+  fields.forEach(pf => {
+    const p = f[pf.key];
+    const ev = getPaymentEvents(p, pf.fbAmount, pf.fbDate);
+    ev.forEach(e => events.push({ ...e, source: pf.label, channel: normalizePayment(p)?.channel || '' }));
+  });
+  return events;
+}
+
+function getSellEvents(r){
+  if(getStatus(r) !== '已出') return [];
+  const f = r.f || {};
+  const p = f.sellPayment;
+  const ev = getPaymentEvents(p, f.sellPrice, f.sellDate || '');
+  const channel = normalizePayment(p)?.channel || '';
+  return ev.map(e => ({ ...e, source: '卖出', channel }));
+}
+
+function getBuyPriceNumber(r){
+  return getBuyEvents(r).reduce((s, e) => s + e.amount, 0);
 }
 function getSellPriceNumber(r){
-  return parsePrice((r.f || {}).sellPrice);
+  return getSellEvents(r).reduce((s, e) => s + e.amount, 0);
 }
-function getSellDateStr(r){
-  return (r.f || {}).sellDate || '';
+function getBuyDateStr(r){
+  const events = getBuyEvents(r).filter(e => e.date);
+  if(!events.length){
+    const f = r.f || {};
+    return f.buyDate || f.boughtAt || '';
+  }
+  events.sort((a, b) => a.date.localeCompare(b.date));
+  return events[0].date;
 }
 function getOfferPriceNumber(r){
   const st = getStatus(r);
@@ -329,17 +541,31 @@ function getOfferPriceNumber(r){
   if(['想出','犹豫出','暂留'].includes(st)) return parsePrice((r.f || {}).idealPrice);
   return 0;
 }
+function getPendingBadgeText(r){
+  const f = r.f || {};
+  let pending = [];
+  if(r.cat === 'head.progress'){
+    pending = [
+      ...paymentPendingEvents(f.basePayment, f.basePrice, f.buyDate),
+      ...paymentPendingEvents(f.makeupPayment, f.makeupFee, f.sendDate || '')
+    ];
+  } else if(r.cat === 'makeupSlot'){
+    pending = paymentPendingEvents(f.makeupPayment, f.makeupFee, f.sendDate || '');
+  } else {
+    pending = paymentPendingEvents(f.buyPayment, f.buyPrice, f.buyDate || '');
+  }
+  if(getStatus(r) === '已出'){
+    pending = pending.concat(paymentPendingEvents(f.sellPayment, f.sellPrice, f.sellDate || ''));
+  }
+  if(!pending.length) return '';
+  const total = pending.reduce((s, x) => s + x.amount, 0);
+  return pending.some(x => x.date) ? `待补/待收 ${fmtMoney(total)}` : '有待处理付款';
+}
 
 /* ============ 排序 ============ */
-function getSortKey(sizeName, catId){
-  return `bjd_sort_${sizeName}_${catId}`;
-}
-function getSortMode(sizeName, catId){
-  return localStorage.getItem(getSortKey(sizeName, catId)) || 'created_desc';
-}
-function setSortMode(sizeName, catId, mode){
-  localStorage.setItem(getSortKey(sizeName, catId), mode);
-}
+function getSortKey(sizeName, catId){ return `bjd_sort_${sizeName}_${catId}`; }
+function getSortMode(sizeName, catId){ return localStorage.getItem(getSortKey(sizeName, catId)) || 'created_desc'; }
+function setSortMode(sizeName, catId, mode){ localStorage.setItem(getSortKey(sizeName, catId), mode); }
 
 function sortRecords(list, mode){
   const arr = [...list];
@@ -354,30 +580,18 @@ function sortRecords(list, mode){
   const cmpDate = (a, b, dir) => {
     const da = buyDate(a), db = buyDate(b);
     if(!da && !db) return 0;
-    if(!da) return 1;   // 空日期永远排后面
+    if(!da) return 1;
     if(!db) return -1;
     return dir * da.localeCompare(db);
   };
 
   switch(mode){
-    case 'buyDate_asc':
-      arr.sort((a,b) => cmpDate(a,b,1));
-      break;
-    case 'buyDate_desc':
-      arr.sort((a,b) => cmpDate(a,b,-1));
-      break;
-    case 'buyPrice_asc':
-      arr.sort((a,b) => buyPrice(a) - buyPrice(b));
-      break;
-    case 'buyPrice_desc':
-      arr.sort((a,b) => buyPrice(b) - buyPrice(a));
-      break;
-    case 'offerPrice_asc':
-      arr.sort((a,b) => offerPrice(a) - offerPrice(b));
-      break;
-    case 'offerPrice_desc':
-      arr.sort((a,b) => offerPrice(b) - offerPrice(a));
-      break;
+    case 'buyDate_asc': arr.sort((a,b) => cmpDate(a,b,1)); break;
+    case 'buyDate_desc': arr.sort((a,b) => cmpDate(a,b,-1)); break;
+    case 'buyPrice_asc': arr.sort((a,b) => buyPrice(a) - buyPrice(b)); break;
+    case 'buyPrice_desc': arr.sort((a,b) => buyPrice(b) - buyPrice(a)); break;
+    case 'offerPrice_asc': arr.sort((a,b) => offerPrice(a) - offerPrice(b)); break;
+    case 'offerPrice_desc': arr.sort((a,b) => offerPrice(b) - offerPrice(a)); break;
     case 'custom':
       arr.sort((a,b) => {
         const oa = customOrder(a), ob = customOrder(b);
@@ -385,7 +599,7 @@ function sortRecords(list, mode){
         return (b.createdAt || 0) - (a.createdAt || 0);
       });
       break;
-    default: // created_desc
+    default:
       arr.sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0));
   }
   return arr;
@@ -397,10 +611,7 @@ async function saveCustomOrder(list){
   for(let i = 0; i < list.length; i++){
     const r = list[i];
     const nf = { ...r.f, _sortOrder: i };
-    const { error } = await sbClient.from('items').update({
-      fields: nf,
-      updated_at: nowIso
-    }).eq('id', r.id);
+    const { error } = await sbClient.from('items').update({ fields: nf, updated_at: nowIso }).eq('id', r.id);
     if(error) console.warn('保存排序失败', error);
     r.f = nf;
   }
@@ -520,7 +731,12 @@ const CATS = {
     price: false,
     fileGroups: [ { k:'photo', l:'妆师主页 / 妆额截图' } ],
     title: r => r.f.artist ? `${r.f.artist} · ${r.f.slotType || '妆额'}` : '妆额',
-    sub:   r => [r.f.slotCount ? `可送${r.f.slotCount}头` : '', r.f.makeupType, r.f.sendDate].filter(Boolean).join(' · '),
+    sub:   r => [
+      r.f.slotCount ? `可送${r.f.slotCount}头` : '',
+      (Array.isArray(r.f.matchedBlanks) && r.f.matchedBlanks.length) ? `已匹配${r.f.matchedBlanks.length}头` : '',
+      r.f.makeupType,
+      r.f.sendDate
+    ].filter(Boolean).join(' · '),
   },
   'accessory': {
     label: '配件',
@@ -687,10 +903,7 @@ async function saveSettings(){
 
 async function loadAll(){
   if(!sbClient || !currentUser){ records = []; return; }
-  const { data, error } = await sbClient
-    .from('items')
-    .select('*')
-    .order('created_at', { ascending: false });
+  const { data, error } = await sbClient.from('items').select('*').order('created_at', { ascending: false });
   if(error){ alert('读取数据失败：' + error.message); return; }
 
   const now = Date.now();
@@ -719,10 +932,7 @@ async function loadAll(){
     if(now - new Date(ds.deletedAt).getTime() <= SEVEN_DAYS) validSizes.push(ds);
     else sizeChanged = true;
   });
-  if(sizeChanged){
-    deletedSizes = validSizes;
-    await saveSettings();
-  }
+  if(sizeChanged){ deletedSizes = validSizes; await saveSettings(); }
 }
 
 const activeRecords = () => records.filter(r => !r.f._deletedAt);
@@ -751,28 +961,21 @@ function renderSizeTabs(){
   names.forEach(n => {
     const wrap = document.createElement('div');
     wrap.className = 'size-tab-wrap';
-
     const b = document.createElement('button');
     b.className = 'tab' + (state.tab === n ? ' active' : '');
     b.innerHTML = `<span>${esc(n)}</span>`;
-
     if(!['汇总', '通用'].includes(n)){
       const x = document.createElement('span');
       x.className = 'del-x';
       x.textContent = '×';
       x.title = '删除该尺寸（移入回收站）';
-      x.onclick = async e => {
-        e.stopPropagation();
-        await deleteSize(n);
-      };
+      x.onclick = async e => { e.stopPropagation(); await deleteSize(n); };
       b.appendChild(x);
     }
-
     b.onclick = () => { state.tab = n; state.sub = null; state.sub2 = null; render(); };
     wrap.appendChild(b);
     host.appendChild(wrap);
   });
-
   const add = document.createElement('button');
   add.className = 'tab add';
   add.textContent = '+';
@@ -793,7 +996,6 @@ async function deleteSize(name){
     deletedSizes.push({ name, deletedAt: new Date().toISOString() });
   }
   await saveSettings();
-
   const nowIso = new Date().toISOString();
   const targets = activeRecords().filter(r => r.size === name);
   for(const r of targets){
@@ -826,7 +1028,6 @@ function renderSubTabs(){
     row1.appendChild(b);
   });
   host.appendChild(row1);
-
   const cur = tabs.find(t => t.id === state.sub);
   if(cur && cur.cats.length > 1){
     if(!cur.cats.some(c => c.id === state.sub2)) state.sub2 = cur.cats[0].id;
@@ -887,13 +1088,8 @@ function renderCategory(host, sizeName, catId){
 
   const grid = document.createElement('div');
   grid.className = 'grid' + (sortMode === 'custom' ? ' custom-sort' : '');
-
   recs.forEach(r => grid.appendChild(makeCard(r, sortMode)));
-  if(sortMode !== 'custom'){
-    // 加号卡片不参与拖动排序，放在最后
-  }
 
-  // 拖动排序事件（仅在 custom 模式生效）
   grid.addEventListener('dragstart', e => {
     if(currentSortContext?.sortMode !== 'custom') return;
     const card = e.target.closest('.card[data-id]');
@@ -903,7 +1099,6 @@ function renderCategory(host, sizeName, catId){
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', draggingId);
   });
-
   grid.addEventListener('dragover', e => {
     if(currentSortContext?.sortMode !== 'custom' || !draggingId) return;
     const card = e.target.closest('.card[data-id]');
@@ -913,12 +1108,10 @@ function renderCategory(host, sizeName, catId){
     $$('.card.drag-over', grid).forEach(el => el.classList.remove('drag-over'));
     card.classList.add('drag-over');
   });
-
   grid.addEventListener('dragleave', e => {
     const card = e.target.closest('.card[data-id]');
     if(card) card.classList.remove('drag-over');
   });
-
   grid.addEventListener('drop', async e => {
     if(currentSortContext?.sortMode !== 'custom' || !draggingId) return;
     e.preventDefault();
@@ -927,19 +1120,15 @@ function renderCategory(host, sizeName, catId){
     if(!targetCard) return;
     const targetId = targetCard.dataset.id;
     if(!targetId || targetId === draggingId) return;
-
     const fromIdx = currentRecsList.findIndex(r => r.id === draggingId);
     const toIdx = currentRecsList.findIndex(r => r.id === targetId);
     if(fromIdx < 0 || toIdx < 0) return;
-
     const [moved] = currentRecsList.splice(fromIdx, 1);
     currentRecsList.splice(toIdx, 0, moved);
-
     await saveCustomOrder(currentRecsList);
     draggingId = null;
     renderContent();
   });
-
   grid.addEventListener('dragend', e => {
     const card = e.target.closest('.card[data-id]');
     if(card) card.classList.remove('dragging');
@@ -955,17 +1144,70 @@ function renderCategory(host, sizeName, catId){
   add.title = '新增' + spec.label;
   add.onclick = () => openEditor(null, catId, sizeName);
   grid.appendChild(add);
-
   host.appendChild(grid);
 }
 
-/* ============ 统计计算 ============ */
-function getItemBuyInfo(r){
-  return { amount: getBuyPriceNumber(r), date: getBuyDateStr(r) };
-}
-function getItemSellInfo(r){
-  if(getStatus(r) !== '已出') return { amount: 0, date: '' };
-  return { amount: getSellPriceNumber(r), date: getSellDateStr(r) };
+/* ============ 统计计算（按付款计划事件展开） ============ */
+function collectPendingPayments(){
+  const list = [];
+  activeRecords().forEach(r => {
+    const f = r.f || {};
+    const spec = CATS[r.cat] || { label: r.cat, title: () => '未命名' };
+    const title = spec.title(r) || '未命名';
+
+    // 买入方向
+    const buyFields = getRecordPayFields(r);
+    buyFields.forEach(pf => {
+      const p = normalizePayment(f[pf.key]);
+      const pend = paymentPendingEvents(p, pf.fbAmount, pf.fbDate);
+      pend.forEach(item => {
+        list.push({
+          recId: r.id,
+          title,
+          size: r.size,
+          catLabel: spec.label,
+          direction: 'pay',
+          fieldKey: pf.key,
+          source: pf.label,
+          kind: item.kind,
+          idx: item.idx,
+          date: item.date || '',
+          amount: item.amount,
+          channel: p?.channel || '',
+        });
+      });
+    });
+
+    // 卖出方向（仅已出）
+    if(getStatus(r) === '已出'){
+      const sp = normalizePayment(f.sellPayment);
+      const pendSell = paymentPendingEvents(sp, f.sellPrice, f.sellDate || '');
+      pendSell.forEach(item => {
+        list.push({
+          recId: r.id,
+          title,
+          size: r.size,
+          catLabel: spec.label,
+          direction: 'receive',
+          fieldKey: 'sellPayment',
+          source: '卖出',
+          kind: item.kind,
+          idx: item.idx,
+          date: item.date || '',
+          amount: item.amount,
+          channel: sp?.channel || '',
+        });
+      });
+    }
+  });
+
+  list.sort((a, b) => {
+    if(!a.date && !b.date) return 0;
+    if(!a.date) return 1;
+    if(!b.date) return -1;
+    return a.date.localeCompare(b.date);
+  });
+  return list;
 }
 
 function calcStats(list){
@@ -975,40 +1217,52 @@ function calcStats(list){
   const monthStats = {};
 
   list.forEach(r => {
-    const buyInfo = getItemBuyInfo(r);
-    const sellInfo = getItemSellInfo(r);
-    totalBuy += buyInfo.amount;
-    totalSell += sellInfo.amount;
+    const buyEvents = getBuyEvents(r);
+    const sellEvents = getSellEvents(r);
+
+    const buySum = buyEvents.reduce((s, e) => s + e.amount, 0);
+    const sellSum = sellEvents.reduce((s, e) => s + e.amount, 0);
+    totalBuy += buySum;
+    totalSell += sellSum;
 
     if(isSold(r)) soldCount++; else currentCount++;
 
     const sz = r.size || '未分类';
     if(!sizeStats[sz]) sizeStats[sz] = { buy: 0, sell: 0, count: 0 };
-    sizeStats[sz].buy += buyInfo.amount;
-    sizeStats[sz].sell += sellInfo.amount;
+    sizeStats[sz].buy += buySum;
+    sizeStats[sz].sell += sellSum;
     sizeStats[sz].count++;
 
     const cl = CATS[r.cat]?.label || r.cat || '其他';
     if(!catStats[cl]) catStats[cl] = { buy: 0, sell: 0, count: 0 };
-    catStats[cl].buy += buyInfo.amount;
-    catStats[cl].sell += sellInfo.amount;
+    catStats[cl].buy += buySum;
+    catStats[cl].sell += sellSum;
     catStats[cl].count++;
 
-    if(buyInfo.amount > 0 || buyInfo.date){
-      const bm = buyInfo.date ? String(buyInfo.date).slice(0, 7) : '未填日期';
-      if(!monthStats[bm]) monthStats[bm] = { buy: 0, sell: 0 };
-      monthStats[bm].buy += buyInfo.amount;
-    }
-    if(sellInfo.amount > 0 || sellInfo.date){
-      const sm = sellInfo.date ? String(sellInfo.date).slice(0, 7) : '未填日期';
-      if(!monthStats[sm]) monthStats[sm] = { buy: 0, sell: 0 };
-      monthStats[sm].sell += sellInfo.amount;
-    }
+    buyEvents.forEach(ev => {
+      if(ev.amount > 0 || ev.date){
+        const bm = ev.date ? String(ev.date).slice(0, 7) : '未填日期';
+        if(!monthStats[bm]) monthStats[bm] = { buy: 0, sell: 0 };
+        monthStats[bm].buy += ev.amount;
+      }
+    });
+    sellEvents.forEach(ev => {
+      if(ev.amount > 0 || ev.date){
+        const sm = ev.date ? String(ev.date).slice(0, 7) : '未填日期';
+        if(!monthStats[sm]) monthStats[sm] = { buy: 0, sell: 0 };
+        monthStats[sm].sell += ev.amount;
+      }
+    });
   });
+
+  const pendingList = collectPendingPayments();
+  const pendingPayTotal = pendingList.filter(x => x.direction === 'pay').reduce((s, x) => s + x.amount, 0);
+  const pendingReceiveTotal = pendingList.filter(x => x.direction === 'receive').reduce((s, x) => s + x.amount, 0);
 
   return {
     totalBuy, totalSell, net: totalBuy - totalSell,
-    currentCount, soldCount, sizeStats, catStats, monthStats
+    currentCount, soldCount, sizeStats, catStats, monthStats,
+    pendingPayTotal, pendingReceiveTotal
   };
 }
 
@@ -1030,11 +1284,112 @@ function registerChart(el, type, labels, datasets){
   activeCharts.push(chart);
 }
 
+/* ============ 待补尾款时间轴渲染 ============ */
+function renderPendingTimeline(container, pendingList){
+  container.innerHTML = `
+    <h3>📅 待补尾款 / 分期时间轴</h3>
+    <div id="timelineBody"></div>
+  `;
+  const body = $('#timelineBody', container);
+
+  if(!pendingList.length){
+    body.innerHTML = '<div style="color:#b3a79c;font-size:12.5px;padding:8px 0">目前没有未付清的分期或尾款 🎉</div>';
+    return;
+  }
+
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const groups = {};
+  pendingList.forEach(item => {
+    const m = item.date ? item.date.slice(0, 7) : '未填日期';
+    (groups[m] = groups[m] || []).push(item);
+  });
+
+  const keys = Object.keys(groups).filter(k => k !== '未填日期').sort();
+  if(groups['未填日期']) keys.push('未填日期');
+
+  const wrap = document.createElement('div');
+  wrap.className = 'timeline-wrap';
+
+  keys.forEach(m => {
+    const title = document.createElement('div');
+    title.className = 'timeline-month-title';
+    title.textContent = m === '未填日期' ? '未填日期' : m.replace('-', ' 年 ') + ' 月';
+    wrap.appendChild(title);
+
+    groups[m].forEach(item => {
+      let cls = '';
+      let badge = item.date ? '' : '未填日期';
+      let badgeCls = '';
+      if(item.date){
+        const d = new Date(item.date + 'T00:00:00');
+        const diff = Math.round((d - today) / 86400000);
+        if(diff < 0){ cls = 'overdue'; badge = `已超期 ${-diff} 天`; badgeCls = 'overdue'; }
+        else if(diff === 0){ cls = 'today'; badge = '今天到期'; badgeCls = 'today'; }
+        else { badge = `还有 ${diff} 天`; }
+      }
+      if(item.direction === 'receive') cls += ' receive';
+      if(item.direction === 'receive' && item.date) badgeCls = 'receive';
+
+      const kindLabel = item.kind === 'installment'
+        ? `分期第 ${item.idx + 1} 期`
+        : (item.kind === 'deposit' ? '定金' : '尾款');
+      const dirLabel = item.direction === 'pay' ? '待补' : '待收';
+
+      const el = document.createElement('div');
+      el.className = 'timeline-item ' + cls;
+      el.innerHTML = `
+        <div class="timeline-date">${esc(item.date || '未填日期')}</div>
+        <div class="timeline-main">
+          <div class="timeline-title">${esc(item.title)} · ${esc(item.source)} ${esc(kindLabel)}</div>
+          <div class="timeline-sub">${esc(item.size)} · ${esc(item.catLabel)} · 渠道：${esc(item.channel || '未填')}</div>
+        </div>
+        <div class="timeline-amount ${item.direction === 'pay' ? 'pay' : 'receive'}">
+          ${item.direction === 'pay' ? '-' : '+'}${fmtMoney(item.amount)}
+        </div>
+        <div class="timeline-badge ${badgeCls}">${esc(badge)}</div>
+        <button class="primary" data-mark-paid="1" style="padding:5px 10px;font-size:12px">标记${dirLabel === '待补' ? '已付' : '已收'}</button>`;
+
+      $('[data-mark-paid]', el).onclick = async e => {
+        e.stopPropagation();
+        await markPendingPaid(item);
+      };
+      wrap.appendChild(el);
+    });
+  });
+
+  body.appendChild(wrap);
+}
+
+async function markPendingPaid(item){
+  if(!sbClient || !currentUser) return;
+  const rec = records.find(r => r.id === item.recId);
+  if(!rec) return;
+  const f = { ...rec.f };
+  const p = normalizePayment(f[item.fieldKey]) || emptyPayment();
+  if(item.kind === 'installment'){
+    if(p.installments[item.idx]) p.installments[item.idx].paid = true;
+  } else if(item.kind === 'deposit'){
+    p.depositPaid = true;
+  } else if(item.kind === 'balance'){
+    p.balancePaid = true;
+  }
+  f[item.fieldKey] = p;
+  const { error } = await sbClient.from('items').update({
+    fields: f,
+    updated_at: new Date().toISOString()
+  }).eq('id', rec.id);
+  if(error){ alert('更新失败：' + error.message); return; }
+  await loadAll();
+  render();
+}
+
 /* ============ 汇总界面 ============ */
 function renderOverview(host){
   const allActive = activeRecords();
   const g = calcStats(allActive);
+  const pendingList = collectPendingPayments();
 
+  // 全局统计
   const dash = document.createElement('div');
   dash.className = 'dashboard';
   dash.innerHTML = `
@@ -1045,6 +1400,8 @@ function renderOverview(host){
       <div class="stat-card"><div class="label">净支出（购入-售出）</div><div class="val">${fmtMoney(g.net)}</div></div>
       <div class="stat-card"><div class="label">当前在手上</div><div class="val">${g.currentCount} 件</div></div>
       <div class="stat-card"><div class="label">已出</div><div class="val">${g.soldCount} 件</div></div>
+      <div class="stat-card"><div class="label">待补尾款/分期</div><div class="val bad">${fmtMoney(g.pendingPayTotal)}</div></div>
+      <div class="stat-card"><div class="label">待收尾款/分期</div><div class="val good">${fmtMoney(g.pendingReceiveTotal)}</div></div>
     </div>
 
     <div class="charts-grid">
@@ -1073,6 +1430,12 @@ function renderOverview(host){
   `;
   host.appendChild(dash);
 
+  // 时间轴
+  const timelineSec = document.createElement('div');
+  timelineSec.className = 'dashboard';
+  host.appendChild(timelineSec);
+  renderPendingTimeline(timelineSec, pendingList);
+
   setTimeout(() => {
     const sizeKeys = Object.keys(g.sizeStats);
     const catKeys = Object.keys(g.catStats);
@@ -1093,6 +1456,7 @@ function renderOverview(host){
     ]);
   }, 0);
 
+  // 分尺寸统计
   const chartTasks = [];
   [...sizes, '通用'].forEach((sz, idx) => {
     const list = allActive.filter(r => r.size === sz);
@@ -1135,10 +1499,7 @@ function renderOverview(host){
       </div>` : '<div class="empty" style="padding:18px 0">这个尺寸暂时没有记录</div>'}
     `;
     host.appendChild(sec);
-
-    if(list.length){
-      chartTasks.push({ idx, monthKeys, monthStats: s.monthStats });
-    }
+    if(list.length) chartTasks.push({ idx, monthKeys, monthStats: s.monthStats });
   });
 
   setTimeout(() => {
@@ -1167,9 +1528,7 @@ function makeCard(rec, sortMode){
   const card = document.createElement('div');
   card.className = 'card' + (st === '已出' ? ' sold' : '');
   card.dataset.id = rec.id;
-  if(sortMode === 'custom'){
-    card.draggable = true;
-  }
+  if(sortMode === 'custom') card.draggable = true;
 
   const cover = getCoverFile(rec);
   const thumb = document.createElement('div');
@@ -1194,10 +1553,7 @@ function makeCard(rec, sortMode){
   tag.className = 'status-tag ' + STATUS_CLASS[st];
   tag.textContent = st;
   tag.title = '点击切换状态';
-  tag.onclick = e => {
-    e.stopPropagation();
-    showStatusMenu(rec, tag, st);
-  };
+  tag.onclick = e => { e.stopPropagation(); showStatusMenu(rec, tag, st); };
   row.appendChild(tag);
 
   const buy = getBuyPriceNumber(rec);
@@ -1237,21 +1593,24 @@ function makeCard(rec, sortMode){
     row.appendChild(buyEl);
   }
 
+  const pendText = getPendingBadgeText(rec);
+  if(pendText){
+    const pb = document.createElement('span');
+    pb.className = 'pending-badge';
+    pb.textContent = '有未付/未收';
+    pb.title = pendText;
+    row.appendChild(pb);
+  }
+
   info.appendChild(row);
   card.appendChild(thumb);
   card.appendChild(info);
-  card.onclick = () => {
-    if(suppressClick) return;
-    openDetail(rec);
-  };
+  card.onclick = () => { if(suppressClick) return; openDetail(rec); };
   return card;
 }
 
 function closeStatusMenu(){
-  if(statusMenuEl){
-    statusMenuEl.remove();
-    statusMenuEl = null;
-  }
+  if(statusMenuEl){ statusMenuEl.remove(); statusMenuEl = null; }
 }
 
 function showStatusMenu(rec, anchorEl, current){
@@ -1261,7 +1620,6 @@ function showStatusMenu(rec, anchorEl, current){
   menu.className = 'status-menu';
   menu.style.left = Math.min(rect.left, window.innerWidth - 130) + 'px';
   menu.style.top = Math.min(rect.bottom + 4, window.innerHeight - 210) + 'px';
-
   STATUS_OPTIONS.forEach(s => {
     const b = document.createElement('button');
     b.innerHTML = `<span class="dot" style="background:${STATUS_HEX[s]}"></span>${s}`;
@@ -1273,7 +1631,6 @@ function showStatusMenu(rec, anchorEl, current){
     };
     menu.appendChild(b);
   });
-
   document.body.appendChild(menu);
   statusMenuEl = menu;
 }
@@ -1284,9 +1641,16 @@ async function quickSetStatus(rec, status){
 
   if(status === '已出'){
     nf.isCurrent = 'no';
-    if(!nf.sellPrice){
+    if(!nf.sellPrice && !nf.sellPayment){
       const p = prompt('已标记为「已出」，请输入卖出价（可留空，之后也可编辑）：', '');
-      if(p !== null) nf.sellPrice = p.trim();
+      if(p !== null && p.trim() !== ''){
+        nf.sellPrice = p.trim();
+        nf.sellPayment = {
+          ...emptyPayment('full'),
+          fullAmount: p.trim(),
+          fullDate: ''
+        };
+      }
     }
   } else {
     nf.isCurrent = 'yes';
@@ -1300,7 +1664,6 @@ async function quickSetStatus(rec, status){
     fields: nf,
     updated_at: new Date().toISOString()
   }).eq('id', rec.id);
-
   if(error){ alert('更新失败：' + error.message); return; }
   rec.f = nf;
   render();
@@ -1353,6 +1716,338 @@ function renderCalendar(host, sizeName){
   host.appendChild(box);
 }
 
+/* ============ 妆额匹配白煮蛋 ============ */
+function collectSlotSelections(container){
+  const result = [];
+  $$('.match-item', container).forEach(item => {
+    const cb = $('.match-check', item);
+    if(!cb || !cb.checked) return;
+    result.push({
+      blankId: item.dataset.blankId,
+      dueDate: ($('.match-due', item)?.value || '').trim(),
+      period: ($('.match-period', item)?.value || '').trim(),
+    });
+  });
+  return result;
+}
+
+async function saveSlotMatches(slotRec, selections){
+  if(!sbClient || !currentUser) return false;
+  const nf = { ...slotRec.f, matchedBlanks: selections };
+  const { error } = await sbClient.from('items').update({ fields: nf, updated_at: new Date().toISOString() }).eq('id', slotRec.id);
+  if(error){ alert('保存匹配失败：' + error.message); return false; }
+  slotRec.f = nf;
+  const inList = records.find(r => r.id === slotRec.id);
+  if(inList) inList.f = nf;
+  return true;
+}
+
+async function convertMatchedBlanksToProgress(slotRec, selections){
+  if(!sbClient || !currentUser) return;
+  if(!selections.length){ alert('请先勾选至少一个白煮蛋'); return; }
+  if(!confirm(`将把选中的 ${selections.length} 个白煮蛋分别转为对应尺寸的「妆期中」卡片，并删除这些白煮蛋卡片。确定吗？`)) return;
+
+  const nowIso = new Date().toISOString();
+  let convertedCount = 0;
+
+  for(const sel of selections){
+    const blank = records.find(r => r.id === sel.blankId && r.cat === 'head.blank' && !r.f._deletedAt);
+    if(!blank) continue;
+    const bf = blank.f || {};
+    const sf = slotRec.f || {};
+
+    const basePayment = normalizePayment(bf.buyPayment) || fallbackPayment(bf.buyPrice, bf.buyDate || bf.boughtAt || '');
+    const makeupPayment = normalizePayment(sf.makeupPayment) || fallbackPayment(sf.makeupFee, sf.sendDate || '');
+    const baseTotal = paymentTotal(basePayment, bf.buyPrice);
+    const makeupTotal = paymentTotal(makeupPayment, sf.makeupFee);
+
+    const newFields = {
+      name: bf.name || bf.mold || '',
+      company: bf.company || '',
+      mold: bf.mold || '',
+      birth: bf.birth || '',
+      artist: sf.artist || '',
+      note: sf.note || '',
+      period: sel.period || '',
+      dueDate: sel.dueDate || '',
+      skin: bf.skin || '',
+      headCirc: bf.headCirc || '',
+      eyeSize: bf.eyeSize || '',
+      makeupType: sf.makeupType || '',
+      cert: bf.cert || '',
+      basePrice: String(baseTotal),
+      buyDate: paymentPrimaryDate(basePayment, bf.buyDate || bf.boughtAt || ''),
+      slotType: sf.slotType || '',
+      makeupFee: String(makeupTotal),
+      basePayment,
+      makeupPayment,
+      sendDate: paymentPrimaryDate(makeupPayment, sf.sendDate || ''),
+      status: '待定',
+      isCurrent: 'yes',
+      sellPrice: '',
+      sellDate: '',
+      _fromSlotId: slotRec.id,
+      _fromBlankId: blank.id,
+    };
+
+    const files = [];
+    (blank.files || []).forEach(f => files.push({ id: f.id, name: f.name, mime: f.mime, role: 'base', path: f.path }));
+    (slotRec.files || []).forEach(f => files.push({ id: uid(), name: f.name, mime: f.mime, role: 'artistPage', path: f.path }));
+    const coverId = blank.coverFileId && files.some(f => f.id === blank.coverFileId)
+      ? blank.coverFileId
+      : (files[0] ? files[0].id : null);
+
+    const { error: insErr } = await sbClient.from('items').insert({
+      user_id: currentUser.id,
+      size: blank.size,
+      cat: 'head.progress',
+      fields: newFields,
+      files,
+      cover_file_id: coverId
+    });
+    if(insErr){ alert('创建妆期中卡片失败：' + insErr.message); return; }
+
+    const { error: delErr } = await sbClient.from('items').delete().eq('id', blank.id);
+    if(delErr){ alert('删除白煮蛋失败：' + delErr.message); return; }
+    convertedCount++;
+  }
+
+  const convertedBlankIds = selections.map(s => s.blankId);
+  const remaining = (slotRec.f.matchedBlanks || []).filter(m => !convertedBlankIds.includes(m.blankId));
+  const nf = { ...slotRec.f, matchedBlanks: remaining };
+  await sbClient.from('items').update({ fields: nf, updated_at: nowIso }).eq('id', slotRec.id);
+
+  await loadAll();
+  closeModal();
+  render();
+  alert(`已转换 ${convertedCount} 个头到对应尺寸的「妆期中」✅`);
+}
+
+function renderSlotMatch(container, slotRec){
+  const blanks = activeRecords().filter(r => r.cat === 'head.blank');
+  const matches = Array.isArray(slotRec.f.matchedBlanks) ? slotRec.f.matchedBlanks : [];
+  const matchMap = new Map(matches.map(m => [m.blankId, m]));
+
+  container.innerHTML = `<div style="font-size:12.5px;font-weight:700;color:#7b6f66;margin-bottom:8px">🎯 匹配白煮蛋 / 转为送妆中</div>`;
+
+  if(!blanks.length){
+    container.innerHTML += `<div style="font-size:12px;color:#b3a79c;margin-bottom:10px">还没有白煮蛋卡片。先在各尺寸的「白煮蛋」里添加要送妆的头。</div>`;
+  } else {
+    const bySize = {};
+    blanks.forEach(b => { (bySize[b.size] = bySize[b.size] || []).push(b); });
+    Object.keys(bySize).forEach(sz => {
+      const group = document.createElement('div');
+      group.style.marginBottom = '10px';
+      const title = document.createElement('div');
+      title.style.cssText = 'font-size:11.5px;color:#c98b7a;font-weight:700;margin:6px 0 4px';
+      title.textContent = sz;
+      group.appendChild(title);
+
+      bySize[sz].forEach(b => {
+        const m = matchMap.get(b.id);
+        const checked = !!m;
+        const titleText = CATS['head.blank'].title(b);
+        const subText = CATS['head.blank'].sub(b);
+        const cover = getCoverFile(b);
+        const url = cover ? getURL(cover) : '';
+        const thumbHtml = cover ? (isVideo(cover)
+          ? `<video src="${url}" muted style="width:100%;height:100%;object-fit:cover"></video>`
+          : `<img src="${url}" style="width:100%;height:100%;object-fit:cover">`) : '';
+
+        const item = document.createElement('div');
+        item.className = 'match-item';
+        item.dataset.blankId = b.id;
+        item.innerHTML = `
+          <input type="checkbox" class="match-check" ${checked ? 'checked' : ''} style="margin-top:6px;flex-shrink:0">
+          <div style="width:44px;height:44px;border-radius:8px;overflow:hidden;background:#f4efe9;flex-shrink:0">${thumbHtml}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(titleText)}</div>
+            <div style="font-size:11px;color:#a89b90;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(subText)}</div>
+            <div class="match-extra" style="display:${checked ? 'flex' : 'none'};gap:8px;flex-wrap:wrap;margin-top:6px">
+              <label style="font-size:11px;color:#8b7e74;display:flex;flex-direction:column;gap:3px">预计到妆日期
+                <input type="date" class="match-due" value="${esc(m?.dueDate || '')}" style="border:1px solid #e5dcd3;border-radius:7px;padding:4px 6px;font-size:11.5px;background:#fff">
+              </label>
+              <label style="font-size:11px;color:#8b7e74;display:flex;flex-direction:column;gap:3px">妆期
+                <input type="text" class="match-period" value="${esc(m?.period || '')}" placeholder="如 30天" style="border:1px solid #e5dcd3;border-radius:7px;padding:4px 6px;font-size:11.5px;background:#fff;width:90px">
+              </label>
+            </div>
+          </div>`;
+        const cb = $('.match-check', item);
+        cb.onchange = () => { $('.match-extra', item).style.display = cb.checked ? 'flex' : 'none'; };
+        group.appendChild(item);
+      });
+      container.appendChild(group);
+    });
+  }
+
+  const btnRow = document.createElement('div');
+  btnRow.style.cssText = 'display:flex;gap:8px;margin-top:10px;flex-wrap:wrap';
+  const btnSave = document.createElement('button');
+  btnSave.textContent = '保存匹配';
+  btnSave.onclick = async () => {
+    const sels = collectSlotSelections(container);
+    const ok = await saveSlotMatches(slotRec, sels);
+    if(ok) alert('匹配已保存 ✅');
+  };
+  const btnGo = document.createElement('button');
+  btnGo.className = 'primary';
+  btnGo.textContent = '🚀 转为送妆中卡片';
+  btnGo.onclick = async () => {
+    const sels = collectSlotSelections(container);
+    await convertMatchedBlanksToProgress(slotRec, sels);
+  };
+  btnRow.appendChild(btnSave);
+  btnRow.appendChild(btnGo);
+  container.appendChild(btnRow);
+
+  const tip = document.createElement('div');
+  tip.style.cssText = 'font-size:11px;color:#a89b90;margin-top:8px;line-height:1.5';
+  tip.textContent = '勾选白煮蛋后可为每个头分别填写预计到妆日期和妆期；点「转为送妆中卡片」会生成到对应尺寸的妆期中，并把白煮蛋照片作为素头照片。';
+  container.appendChild(tip);
+}
+
+/* ============ 付款编辑器 UI ============ */
+function renderPaymentBoxHTML(key, title, payment, fallbackAmount, fallbackDate, isSell){
+  const p = normalizePayment(payment) || fallbackPayment(fallbackAmount, fallbackDate) || emptyPayment('full');
+  if(!p.fullAmount && fallbackAmount) p.fullAmount = fallbackAmount;
+  if(!p.fullDate && fallbackDate) p.fullDate = fallbackDate;
+  const mode = p.mode || 'full';
+
+  const instHTML = p.installments.length
+    ? p.installments.map((it, i) => instRowHTML(it, isSell)).join('')
+    : '';
+
+  return `
+    <div class="pay-box" data-pay-key="${esc(key)}" data-is-sell="${isSell ? '1' : '0'}">
+      <div class="pay-head">
+        <span>${esc(title)}</span>
+        <span class="pay-total">合计 ¥0</span>
+      </div>
+      <div class="form-grid">
+        <label class="field"><span>${isSell ? '收款方式' : '付款方式'}</span>
+          <select class="pay-mode">
+            <option value="full"${mode === 'full' ? ' selected' : ''}>全款</option>
+            <option value="installment"${mode === 'installment' ? ' selected' : ''}>分期</option>
+            <option value="deposit"${mode === 'deposit' ? ' selected' : ''}>定金 + 尾款</option>
+          </select>
+        </label>
+        <label class="field"><span>${isSell ? '卖出渠道' : '购买渠道'}</span>
+          <input type="text" class="pay-channel" placeholder="微店/淘宝/闲鱼/微信/线下..." value="${esc(p.channel || '')}">
+        </label>
+      </div>
+
+      <div class="pay-sec pay-full">
+        <div class="form-grid">
+          <label class="field"><span>${isSell ? '全款金额' : '全款金额'}</span><input type="text" class="pay-full-amount" value="${esc(p.fullAmount || '')}"></label>
+          <label class="field"><span>全款日期</span><input type="date" class="pay-full-date" value="${esc(p.fullDate || '')}"></label>
+        </div>
+      </div>
+
+      <div class="pay-sec pay-inst">
+        <div class="inst-list">${instHTML}</div>
+        <button type="button" class="btn-mini pay-add-inst">+ 添加一期</button>
+      </div>
+
+      <div class="pay-sec pay-dep">
+        <div class="form-grid">
+          <label class="field"><span>定金金额</span><input type="text" class="pay-dep-amount" value="${esc(p.depositAmount || '')}"></label>
+          <label class="field"><span>交定金日期</span><input type="date" class="pay-dep-date" value="${esc(p.depositDate || '')}"></label>
+          <label class="field"><span>尾款金额</span><input type="text" class="pay-bal-amount" value="${esc(p.balanceAmount || '')}"></label>
+          <label class="field"><span>${isSell ? '收尾款日期' : '补尾款日期'}</span><input type="date" class="pay-bal-date" value="${esc(p.balanceDate || '')}"></label>
+        </div>
+        <label class="inline-check"><input type="checkbox" class="pay-dep-paid" ${p.depositPaid ? 'checked' : ''}> 定金${isSell ? '已收' : '已付'}</label>
+        <label class="inline-check" style="margin-left:12px"><input type="checkbox" class="pay-bal-paid" ${p.balancePaid ? 'checked' : ''}> 尾款${isSell ? '已收' : '已付'}</label>
+      </div>
+    </div>`;
+}
+
+function instRowHTML(it, isSell){
+  return `
+    <div class="inst-row">
+      <input type="date" class="inst-date" value="${esc(it.date || '')}">
+      <input type="text" class="inst-amount" placeholder="金额" value="${esc(it.amount ?? '')}">
+      <label class="inline-check"><input type="checkbox" class="inst-paid" ${it.paid ? 'checked' : ''}> ${isSell ? '已收' : '已付'}</label>
+      <button type="button" class="t-btn del inst-del" style="position:static;width:22px;height:22px" title="删除此期">×</button>
+    </div>`;
+}
+
+function initPaymentEditors(box){
+  $$('.pay-box', box).forEach(payBox => {
+    const isSell = payBox.dataset.isSell === '1';
+    const modeSel = $('.pay-mode', payBox);
+    const secFull = $('.pay-full', payBox);
+    const secInst = $('.pay-inst', payBox);
+    const secDep = $('.pay-dep', payBox);
+    const instList = $('.inst-list', payBox);
+    const totalEl = $('.pay-total', payBox);
+
+    function calcTotal(){
+      const mode = modeSel.value;
+      let total = 0;
+      if(mode === 'full'){
+        total = parsePrice($('.pay-full-amount', payBox).value);
+      } else if(mode === 'installment'){
+        $$('.inst-row', instList).forEach(row => {
+          total += parsePrice($('.inst-amount', row).value);
+        });
+      } else if(mode === 'deposit'){
+        total = parsePrice($('.pay-dep-amount', payBox).value) + parsePrice($('.pay-bal-amount', payBox).value);
+      }
+      totalEl.textContent = '合计 ' + fmtMoney(total);
+    }
+
+    function syncMode(){
+      const mode = modeSel.value;
+      secFull.classList.toggle('hidden', mode !== 'full');
+      secInst.classList.toggle('hidden', mode !== 'installment');
+      secDep.classList.toggle('hidden', mode !== 'deposit');
+      calcTotal();
+    }
+
+    modeSel.onchange = syncMode;
+    payBox.addEventListener('input', calcTotal);
+
+    $('.pay-add-inst', payBox).onclick = () => {
+      const div = document.createElement('div');
+      div.innerHTML = instRowHTML({ date: '', amount: '', paid: false }, isSell);
+      const row = div.firstElementChild;
+      instList.appendChild(row);
+      bindInstRow(row);
+      calcTotal();
+    };
+
+    function bindInstRow(row){
+      $('.inst-del', row).onclick = () => { row.remove(); calcTotal(); };
+      $$('input', row).forEach(inp => inp.addEventListener('input', calcTotal));
+    }
+    $$('.inst-row', instList).forEach(bindInstRow);
+
+    syncMode();
+  });
+}
+
+function readPaymentFromDOM(box, key){
+  const payBox = box.querySelector(`.pay-box[data-pay-key="${key}"]`);
+  if(!payBox) return null;
+  const mode = $('.pay-mode', payBox).value;
+  const p = emptyPayment(mode);
+  p.channel = ($('.pay-channel', payBox).value || '').trim();
+  p.fullAmount = ($('.pay-full-amount', payBox).value || '').trim();
+  p.fullDate = ($('.pay-full-date', payBox).value || '').trim();
+  p.depositAmount = ($('.pay-dep-amount', payBox).value || '').trim();
+  p.depositDate = ($('.pay-dep-date', payBox).value || '').trim();
+  p.balanceAmount = ($('.pay-bal-amount', payBox).value || '').trim();
+  p.balanceDate = ($('.pay-bal-date', payBox).value || '').trim();
+  p.depositPaid = $('.pay-dep-paid', payBox).checked;
+  p.balancePaid = $('.pay-bal-paid', payBox).checked;
+  p.installments = $$('.inst-row', payBox).map(row => ({
+    date: ($('.inst-date', row).value || '').trim(),
+    amount: ($('.inst-amount', row).value || '').trim(),
+    paid: $('.inst-paid', row).checked,
+  })).filter(it => it.date || it.amount);
+  return p;
+}
+
 /* ============ 编辑器 ============ */
 let tmpFiles = [], tmpCover = null, editingRec = null, editingCat = null, editingSize = null;
 
@@ -1370,6 +2065,32 @@ function fieldHTML(f, value){
   return `<label class="field"><span>${esc(f.l)}</span><input type="text" id="${id}" value="${v}"></label>`;
 }
 
+function shouldSkipField(catId, k){
+  if(k === 'buyPrice' && CATS[catId]?.price) return true;
+  if(catId === 'head.progress' && ['basePrice','buyDate','makeupFee'].includes(k)) return true;
+  if(catId === 'makeupSlot' && k === 'makeupFee') return true;
+  return false;
+}
+
+function getEditorPaySections(catId, f){
+  const list = [];
+  if(catId === 'head.progress'){
+    list.push({ key:'basePayment', title:'素头购入付款', fbAmount:f.basePrice, fbDate:f.buyDate, isSell:false });
+    list.push({ key:'makeupPayment', title:'妆费 / 妆额付款', fbAmount:f.makeupFee, fbDate:f.sendDate || '', isSell:false });
+  } else if(catId === 'head.painted' && (f.basePayment || f.makeupPayment)){
+    list.push({ key:'basePayment', title:'素头购入付款', fbAmount:f.basePrice || '', fbDate:f.buyDate || '', isSell:false });
+    list.push({ key:'makeupPayment', title:'妆费 / 妆额付款', fbAmount:f.makeupFee || '', fbDate:'', isSell:false });
+  } else if(catId === 'makeupSlot'){
+    list.push({ key:'makeupPayment', title:'妆费 / 妆额付款', fbAmount:f.makeupFee, fbDate:f.sendDate || '', isSell:false });
+  } else if(CATS[catId]?.price){
+    list.push({ key:'buyPayment', title:'购入付款', fbAmount:f.buyPrice, fbDate:f.buyDate || f.boughtAt || '', isSell:false });
+  }
+  if(CATS[catId]?.price){
+    list.push({ key:'sellPayment', title:'卖出收款（状态为已出时计入）', fbAmount:f.sellPrice, fbDate:f.sellDate || '', isSell:true });
+  }
+  return list;
+}
+
 function openEditor(rec, catId, sizeName){
   editingRec = rec; editingCat = catId; editingSize = sizeName;
   const spec = CATS[catId];
@@ -1385,30 +2106,19 @@ function openEditor(rec, catId, sizeName){
 
   let html = `<div class="modal-head"><span>${rec ? '编辑' : '新增'} · ${esc(spec.label)}</span><button class="close">×</button></div><div class="modal-body">`;
   html += '<div class="form-grid">';
-  spec.fields.forEach(fld => { html += fieldHTML(fld, f[fld.k]); });
+  spec.fields.forEach(fld => {
+    if(shouldSkipField(catId, fld.k)) return;
+    html += fieldHTML(fld, f[fld.k]);
+  });
 
   html += `
     <label class="field"><span>状态</span>
       <select id="f_status">
         ${STATUS_OPTIONS.map(s => `<option value="${s}"${s === curStatus ? ' selected' : ''}>${s}</option>`).join('')}
       </select>
-    </label>`;
-
-  html += `
+    </label>
     <label class="field ideal-field"><span>理想售出价格</span>
       <input type="text" id="f_idealPrice" value="${esc(f.idealPrice || '')}">
-    </label>`;
-
-  if(spec.price){
-    html += `<label class="field"><span>购入时间</span><input type="date" id="f_buyDate" value="${esc(f.buyDate || f.boughtAt || '')}"></label>`;
-  }
-
-  html += `
-    <label class="field"><span>卖出价（填写后自动设为已出）</span>
-      <input type="text" id="f_sellPrice" value="${esc(f.sellPrice || '')}">
-    </label>
-    <label class="field sell-date-field"><span>售出时间</span>
-      <input type="date" id="f_sellDate" value="${esc(f.sellDate || '')}">
     </label>`;
 
   if(spec.inProduction){
@@ -1421,6 +2131,12 @@ function openEditor(rec, catId, sizeName){
       </label>`;
   }
   html += '</div>';
+
+  // 付款编辑器
+  const paySections = getEditorPaySections(catId, f);
+  paySections.forEach(ps => {
+    html += renderPaymentBoxHTML(ps.key, ps.title, f[ps.key], ps.fbAmount, ps.fbDate, ps.isSell);
+  });
 
   html += '<div class="files-wrap">';
   spec.fileGroups.forEach(g => {
@@ -1453,23 +2169,12 @@ function openEditor(rec, catId, sizeName){
   overlay.onclick = e => { if(e.target === overlay) closeModal(); };
 
   const statusSel = $('#f_status', box);
-  const sellPriceInput = $('#f_sellPrice', box);
-
   const syncStatusFields = () => {
     const st = statusSel.value;
     const showIdeal = ['暂留','犹豫出','想出'].includes(st);
-    const showSellDate = st === '已出';
     $$('.ideal-field', box).forEach(el => { el.style.display = showIdeal ? '' : 'none'; });
-    $$('.sell-date-field', box).forEach(el => { el.style.display = showSellDate ? '' : 'none'; });
   };
-
   statusSel.onchange = syncStatusFields;
-  sellPriceInput.oninput = () => {
-    if(sellPriceInput.value.trim() !== '' && statusSel.value !== '已出'){
-      statusSel.value = '已出';
-      syncStatusFields();
-    }
-  };
   syncStatusFields();
 
   function applyShowIf(){
@@ -1490,14 +2195,14 @@ function openEditor(rec, catId, sizeName){
   });
   applyShowIf();
 
+  initPaymentEditors(box);
+
   $$('.file-group', box).forEach(groupEl => {
     const role = groupEl.dataset.role;
     const input = $('input[type=file]', groupEl);
     input.onchange = e => {
       const files = Array.from(e.target.files || []);
-      files.forEach(fl => {
-        tmpFiles.push({ id: uid(), name: fl.name, mime: fl.type, blob: fl, role });
-      });
+      files.forEach(fl => tmpFiles.push({ id: uid(), name: fl.name, mime: fl.type, blob: fl, role }));
       if(!tmpCover && tmpFiles.length) tmpCover = tmpFiles[0].id;
       renderThumbs(box, spec);
       e.target.value = '';
@@ -1507,8 +2212,9 @@ function openEditor(rec, catId, sizeName){
 
   $('#btnSave', box).onclick = async () => {
     if(!sbClient || !currentUser){ alert('请先登录'); return; }
-    const newF = {};
+    const newF = editingRec ? { ...editingRec.f } : {};
     spec.fields.forEach(fld => {
+      if(shouldSkipField(catId, fld.k)) return;
       const el = $('#f_' + fld.k, box);
       if(el) newF[fld.k] = (el.value || '').trim();
     });
@@ -1517,14 +2223,42 @@ function openEditor(rec, catId, sizeName){
     newF.status = st;
     newF.isCurrent = st === '已出' ? 'no' : 'yes';
     newF.idealPrice = ($('#f_idealPrice', box)?.value || '').trim();
-    newF.sellPrice = ($('#f_sellPrice', box)?.value || '').trim();
-    newF.sellDate = ($('#f_sellDate', box)?.value || '').trim();
 
-    if(spec.price){
-      newF.buyDate = ($('#f_buyDate', box)?.value || '').trim();
-    }
-    if(spec.inProduction){
-      newF.inProduction = $('#f_inProduction', box).value;
+    if(spec.inProduction) newF.inProduction = $('#f_inProduction', box).value;
+
+    // 读取付款计划
+    paySections.forEach(ps => {
+      newF[ps.key] = readPaymentFromDOM(box, ps.key);
+    });
+
+    // 同步旧字段用于显示/兼容
+    if(catId === 'head.progress'){
+      const bp = newF.basePayment, mp = newF.makeupPayment;
+      newF.basePrice = String(paymentTotal(bp, f.basePrice));
+      newF.buyDate = paymentPrimaryDate(bp, f.buyDate || '');
+      newF.makeupFee = String(paymentTotal(mp, f.makeupFee));
+      newF.sendDate = paymentPrimaryDate(mp, f.sendDate || '');
+    } else if(catId === 'makeupSlot'){
+      const mp = newF.makeupPayment;
+      newF.makeupFee = String(paymentTotal(mp, f.makeupFee));
+    } else if(catId === 'head.painted' && (newF.basePayment || newF.makeupPayment)){
+      const baseTotal = paymentTotal(newF.basePayment, f.basePrice || '');
+      const makeTotal = paymentTotal(newF.makeupPayment, f.makeupFee || '');
+      newF.basePrice = String(baseTotal);
+      newF.buyDate = paymentPrimaryDate(newF.basePayment, f.buyDate || '');
+      newF.makeupFee = String(makeTotal);
+      newF.buyPrice = String(baseTotal + makeTotal);
+      newF.buyDate = paymentPrimaryDate(newF.basePayment, f.buyDate || '') || paymentPrimaryDate(newF.makeupPayment, '');
+      newF.buyPayment = emptyPayment('full');
+      newF.buyPayment.fullAmount = newF.buyPrice;
+      newF.buyPayment.fullDate = newF.buyDate;
+    } else if(CATS[catId]?.price){
+      const bp = newF.buyPayment;
+      const sp = newF.sellPayment;
+      newF.buyPrice = String(paymentTotal(bp, f.buyPrice));
+      newF.buyDate = paymentPrimaryDate(bp, f.buyDate || f.boughtAt || '');
+      newF.sellPrice = String(paymentTotal(sp, f.sellPrice));
+      newF.sellDate = paymentPrimaryDate(sp, f.sellDate || '');
     }
 
     const uploadedFiles = [];
@@ -1547,22 +2281,14 @@ function openEditor(rec, catId, sizeName){
 
     if(editingRec){
       const { error } = await sbClient.from('items').update({
-        size: editingSize,
-        cat: editingCat,
-        fields: newF,
-        files: uploadedFiles,
-        cover_file_id: coverId,
-        updated_at: nowIso
+        size: editingSize, cat: editingCat, fields: newF,
+        files: uploadedFiles, cover_file_id: coverId, updated_at: nowIso
       }).eq('id', editingRec.id);
       if(error){ alert('保存失败：' + error.message); return; }
     } else {
       const { error } = await sbClient.from('items').insert({
-        user_id: currentUser.id,
-        size: editingSize,
-        cat: editingCat,
-        fields: newF,
-        files: uploadedFiles,
-        cover_file_id: coverId
+        user_id: currentUser.id, size: editingSize, cat: editingCat,
+        fields: newF, files: uploadedFiles, cover_file_id: coverId
       });
       if(error){ alert('保存失败：' + error.message); return; }
     }
@@ -1576,10 +2302,7 @@ function openEditor(rec, catId, sizeName){
     $('#btnDel', box).onclick = async () => {
       if(!confirm('把这张卡片移入回收站吗？7 天内可以在回收站恢复。')) return;
       const nf = { ...rec.f, _deletedAt: new Date().toISOString() };
-      const { error } = await sbClient.from('items').update({
-        fields: nf,
-        updated_at: new Date().toISOString()
-      }).eq('id', rec.id);
+      const { error } = await sbClient.from('items').update({ fields: nf, updated_at: new Date().toISOString() }).eq('id', rec.id);
       if(error){ alert('删除失败：' + error.message); return; }
       await loadAll();
       closeModal();
@@ -1600,13 +2323,11 @@ function renderThumbs(box, spec){
       t.innerHTML = isVideo(file)
         ? `<video src="${url}" muted preload="metadata" playsinline></video>`
         : `<img src="${url}" alt="">`;
-
       const star = document.createElement('button');
       star.className = 't-btn star';
       star.textContent = '★';
       star.title = '设为封面';
       star.onclick = e => { e.preventDefault(); e.stopPropagation(); tmpCover = file.id; renderThumbs(box, spec); };
-
       const del = document.createElement('button');
       del.className = 't-btn del';
       del.textContent = '×';
@@ -1617,12 +2338,41 @@ function renderThumbs(box, spec){
         if(tmpCover === file.id) tmpCover = null;
         renderThumbs(box, spec);
       };
-
       t.appendChild(star);
       t.appendChild(del);
       host.appendChild(t);
     });
   });
+}
+
+/* ============ 付款详情展示 ============ */
+function renderPaymentDetailLines(payment, fallbackAmount, fallbackDate){
+  const p = normalizePayment(payment);
+  if(!p && !fallbackAmount && !fallbackDate) return '';
+  const modeText = !p ? '全款' : (p.mode === 'full' ? '全款' : (p.mode === 'installment' ? '分期' : '定金 + 尾款'));
+  const channel = p?.channel ? ` · 渠道：${p.channel}` : '';
+  const lines = [`方式：${modeText}${channel}`];
+
+  if(!p){
+    if(fallbackAmount || fallbackDate) lines.push(`全款：${fallbackAmount || '未填'}${fallbackDate ? '（' + fallbackDate + '）' : ''}`);
+    return lines.join('<br>');
+  }
+
+  if(p.mode === 'full'){
+    lines.push(`全款：${p.fullAmount || fallbackAmount || '未填'}${(p.fullDate || fallbackDate) ? '（' + (p.fullDate || fallbackDate) + '）' : ''}`);
+  } else if(p.mode === 'installment'){
+    if(p.installments.length){
+      p.installments.forEach((it, i) => {
+        lines.push(`第${i + 1}期：${it.amount || '未填'}${it.date ? '（' + it.date + '）' : ''}${it.paid ? ' [已结清]' : ''}`);
+      });
+    } else {
+      lines.push('（未填写分期）');
+    }
+  } else if(p.mode === 'deposit'){
+    lines.push(`定金：${p.depositAmount || '未填'}${p.depositDate ? '（' + p.depositDate + '）' : ''}${p.depositPaid ? ' [已付]' : ''}`);
+    lines.push(`尾款：${p.balanceAmount || '未填'}${p.balanceDate ? '（' + p.balanceDate + '）' : ''}${p.balancePaid ? ' [已付]' : ''}`);
+  }
+  return lines.join('<br>');
 }
 
 /* ============ 详情 ============ */
@@ -1634,7 +2384,6 @@ function openDetail(rec){
 
   const overlay = document.createElement('div');
   overlay.className = 'modal-overlay';
-
   const box = document.createElement('div');
   box.className = 'modal-box detail';
 
@@ -1654,7 +2403,6 @@ function openDetail(rec){
 
   overlay.appendChild(box);
   $('#modalRoot').appendChild(overlay);
-
   $('.close', box).onclick = closeModal;
   overlay.onclick = e => { if(e.target === overlay) closeModal(); };
 
@@ -1662,12 +2410,26 @@ function openDetail(rec){
 
   const kv = $('#dFields', box);
   const st = getStatus(rec);
+  const f = rec.f || {};
+
   spec.fields.forEach(fld => {
-    const v = rec.f ? rec.f[fld.k] : '';
+    if(shouldSkipField(rec.cat, fld.k)) return;
+    const v = f[fld.k];
     if(!v) return;
     const d = document.createElement('div');
     d.className = 'kv';
     d.innerHTML = `<span>${esc(fld.l)}</span><b>${esc(v)}</b>`;
+    kv.appendChild(d);
+  });
+
+  // 付款详情
+  const payFields = getRecordPayFields(rec);
+  payFields.forEach(pf => {
+    const html = renderPaymentDetailLines(f[pf.key], pf.fbAmount, pf.fbDate);
+    if(!html) return;
+    const d = document.createElement('div');
+    d.className = 'kv';
+    d.innerHTML = `<span>${esc(pf.label)}付款</span><b>${html.replace(/\n/g, '<br>')}</b>`;
     kv.appendChild(d);
   });
 
@@ -1676,35 +2438,27 @@ function openDetail(rec){
   dStatus.innerHTML = `<span>状态</span><b>${esc(st)}</b>`;
   kv.appendChild(dStatus);
 
-  if(['暂留','犹豫出','想出'].includes(st) && rec.f.idealPrice){
+  if(['暂留','犹豫出','想出'].includes(st) && f.idealPrice){
     const dIdeal = document.createElement('div');
     dIdeal.className = 'kv';
-    dIdeal.innerHTML = `<span>理想售出价格</span><b>${esc(rec.f.idealPrice)}</b>`;
+    dIdeal.innerHTML = `<span>理想售出价格</span><b>${esc(f.idealPrice)}</b>`;
     kv.appendChild(dIdeal);
   }
 
-  if(spec.price){
-    const d0 = document.createElement('div');
-    d0.className = 'kv';
-    d0.innerHTML = `<span>购入时间</span><b>${esc(rec.f.buyDate || rec.f.boughtAt || '未填')}</b>`;
-    kv.appendChild(d0);
-  }
-
-  if(st === '已出'){
-    const d2 = document.createElement('div');
-    d2.className = 'kv';
-    d2.innerHTML = `<span>卖出价</span><b>${esc(rec.f.sellPrice || '未填')}</b>`;
-    kv.appendChild(d2);
-    const d3 = document.createElement('div');
-    d3.className = 'kv';
-    d3.innerHTML = `<span>售出时间</span><b>${esc(rec.f.sellDate || '未填')}</b>`;
-    kv.appendChild(d3);
+  if(spec.price && st === '已出'){
+    const sellHtml = renderPaymentDetailLines(f.sellPayment, f.sellPrice, f.sellDate || '');
+    if(sellHtml){
+      const d = document.createElement('div');
+      d.className = 'kv';
+      d.innerHTML = `<span>卖出收款</span><b>${sellHtml}</b>`;
+      kv.appendChild(d);
+    }
   }
 
   if(spec.inProduction){
     const d = document.createElement('div');
     d.className = 'kv';
-    d.innerHTML = `<span>是否在工期中</span><b>${rec.f.inProduction === 'yes' ? '是' : '否'}</b>`;
+    d.innerHTML = `<span>是否在工期中</span><b>${f.inProduction === 'yes' ? '是' : '否'}</b>`;
     kv.appendChild(d);
   }
 
@@ -1713,25 +2467,24 @@ function openDetail(rec){
   if(st === '已出') stage.classList.add('sold');
 
   function showStage(i){
-    const f = files[i];
-    if(!f){ stage.innerHTML = '<div class="stage-empty">暂无照片</div>'; return; }
-    const url = getURL(f);
-    stage.innerHTML = isVideo(f)
+    const file = files[i];
+    if(!file){ stage.innerHTML = '<div class="stage-empty">暂无照片</div>'; return; }
+    const url = getURL(file);
+    stage.innerHTML = isVideo(file)
       ? `<video src="${url}" controls playsinline></video>`
       : `<img src="${url}" alt="">`;
   }
   if(files.length){
     showStage(curIdx);
-    files.forEach((f, i) => {
+    files.forEach((file, i) => {
       const el = document.createElement('div');
       el.className = 'fs' + (i === curIdx ? ' active' : '');
-      const url = getURL(f);
-      el.innerHTML = isVideo(f)
+      const url = getURL(file);
+      el.innerHTML = isVideo(file)
         ? `<video src="${url}" muted preload="metadata"></video>`
         : `<img src="${url}" alt="">`;
       el.onclick = () => {
-        curIdx = i;
-        showStage(i);
+        curIdx = i; showStage(i);
         $$('.fs', strip).forEach((x, j) => x.classList.toggle('active', j === i));
       };
       strip.appendChild(el);
@@ -1741,6 +2494,16 @@ function openDetail(rec){
   }
 
   const actions = $('#dActions', box);
+
+  if(rec.cat === 'makeupSlot'){
+    const detailRight = $('.detail-right', box);
+    const matchBox = document.createElement('div');
+    matchBox.id = 'slotMatchBox';
+    matchBox.style.cssText = 'margin-top:18px;border-top:1px dashed #eee5db;padding-top:14px';
+    detailRight.insertBefore(matchBox, actions);
+    renderSlotMatch(matchBox, rec);
+  }
+
   const btnEdit = document.createElement('button');
   btnEdit.textContent = '编辑';
   btnEdit.onclick = () => { closeModal(); openEditor(rec, rec.cat, rec.size); };
@@ -1763,19 +2526,19 @@ function openDetail(rec){
   btnDel.onclick = async () => {
     if(!confirm('把这张卡片移入回收站吗？7 天内可以在回收站恢复。')) return;
     const nf = { ...rec.f, _deletedAt: new Date().toISOString() };
-    await sbClient.from('items').update({
-      fields: nf,
-      updated_at: new Date().toISOString()
-    }).eq('id', rec.id);
-    await loadAll();
-    closeModal();
-    render();
+    await sbClient.from('items').update({ fields: nf, updated_at: new Date().toISOString() }).eq('id', rec.id);
+    await loadAll(); closeModal(); render();
   };
   actions.appendChild(btnDel);
 }
 
 async function completeMakeup(rec){
   const f = rec.f || {};
+  const basePayment = normalizePayment(f.basePayment) || fallbackPayment(f.basePrice, f.buyDate || '');
+  const makeupPayment = normalizePayment(f.makeupPayment) || fallbackPayment(f.makeupFee, f.sendDate || '');
+  const baseTotal = paymentTotal(basePayment, f.basePrice);
+  const makeupTotal = paymentTotal(makeupPayment, f.makeupFee);
+
   const nf = {
     name: f.name || '',
     company: f.company || '',
@@ -1788,15 +2551,20 @@ async function completeMakeup(rec){
     eyeSize: f.eyeSize || '',
     makeupType: f.makeupType || '',
     cert: f.cert || '',
-    buyPrice: f.basePrice || '',
-    buyDate: f.buyDate || '',
+    basePrice: String(baseTotal),
+    buyDate: paymentPrimaryDate(basePayment, f.buyDate || ''),
+    makeupFee: String(makeupTotal),
+    buyPrice: String(baseTotal + makeupTotal),
+    basePayment,
+    makeupPayment,
+    buyPayment: { ...emptyPayment('full'), fullAmount: String(baseTotal + makeupTotal), fullDate: paymentPrimaryDate(basePayment, f.buyDate || '') || paymentPrimaryDate(makeupPayment, '') },
     status: '待定',
     isCurrent: 'yes',
     sellPrice: '',
     sellDate: '',
   };
-  const files = (rec.files || []).map(x => ({ ...x, role: 'finish' }));
 
+  const files = (rec.files || []).map(x => ({ ...x, role: 'finish' }));
   const { error } = await sbClient.from('items').insert({
     user_id: currentUser.id,
     size: rec.size,
@@ -1806,7 +2574,6 @@ async function completeMakeup(rec){
     cover_file_id: rec.coverFileId || (files[0] ? files[0].id : null),
   });
   if(error){ alert('转换失败：' + error.message); return; }
-
   await sbClient.from('items').delete().eq('id', rec.id);
   await loadAll();
   closeModal();
@@ -1822,10 +2589,8 @@ async function addSize(){
   const n = name.trim();
   if(!n) return;
   if(n === '通用' || n === '汇总' || sizes.includes(n)){ alert('名称已存在或不可用'); return; }
-
   const idx = deletedSizes.findIndex(d => d.name === n);
   if(idx >= 0) deletedSizes.splice(idx, 1);
-
   sizes.push(n);
   await saveSettings();
   state.tab = n; state.sub = null; state.sub2 = null;
@@ -1908,10 +2673,7 @@ function openTrashModal(){
       if(!rec) return;
       const nf = { ...rec.f };
       delete nf._deletedAt;
-      await sbClient.from('items').update({
-        fields: nf,
-        updated_at: new Date().toISOString()
-      }).eq('id', id);
+      await sbClient.from('items').update({ fields: nf, updated_at: new Date().toISOString() }).eq('id', id);
       await loadAll();
       closeModal();
       render();
@@ -1921,7 +2683,7 @@ function openTrashModal(){
 
 /* ============ 导入导出 ============ */
 function exportBackup(){
-  const blob = new Blob([JSON.stringify({ version:3, sizes, deletedSizes, records }, null, 2)], { type:'application/json' });
+  const blob = new Blob([JSON.stringify({ version:4, sizes, deletedSizes, records }, null, 2)], { type:'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = `bjd-backup-${todayStr()}.json`;
